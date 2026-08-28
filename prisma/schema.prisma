@@ -1,0 +1,1228 @@
+// PAATAM data model
+// Learn. Practice. Master.
+//
+// Provider note: production targets PostgreSQL. Local development uses
+// PostgreSQL via the Docker adapter. The schema is written to be portable
+// (no Postgres-only column types) so the provider can be switched if needed.
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ===========================================================================
+// Enums
+// ===========================================================================
+
+enum Role {
+  USER
+  CONTENT_REVIEWER
+  CONTENT_EDITOR
+  ADMIN
+  SUPER_ADMIN
+}
+
+enum Language {
+  EN
+  TE
+  HI
+  TA
+  KN
+  ML
+  MR
+}
+
+enum VerificationStatus {
+  UNVERIFIED
+  IMPORTED
+  NEEDS_REVIEW
+  VERIFIED
+  REJECTED
+  OUTDATED
+}
+
+enum UsageRights {
+  PUBLIC
+  OFFICIAL_PUBLIC
+  LICENSED
+  RESTRICTED
+  LINK_ONLY
+  UNKNOWN
+}
+
+enum QuestionType {
+  REAL_PYQ
+  ORIGINAL_PRACTICE
+}
+
+enum QuestionFormat {
+  MCQ
+  TRUE_FALSE
+  MATCHING
+  NUMERIC
+}
+
+enum Difficulty {
+  EASY
+  MEDIUM
+  HARD
+}
+
+enum RelationType {
+  PART_OF
+  RELATED_TO
+  REQUIRES
+  PREREQUISITE_OF
+  ASKED_IN
+  SOURCE_OF
+  EXPLAINS
+  CONFUSED_WITH
+  REINFORCES
+  APPEARS_IN
+}
+
+enum TranslationStatus {
+  MISSING
+  DRAFT
+  REVIEWED
+  PUBLISHED
+}
+
+enum MistakeCategory {
+  CONCEPT
+  MEMORY
+  CARELESS
+  CALCULATION
+  INTERPRETATION
+}
+
+enum MockType {
+  CONCEPT
+  TOPIC
+  SUBJECT
+  SECTION
+  PREVIOUS_PAPER_SIMULATION
+  FULL_EXAM
+}
+
+enum PracticeMode {
+  QUICK
+  TOPIC
+  SUBJECT
+  WEAK_AREA
+  PYQ
+  REVISION
+  MIXED
+}
+
+enum IngestionStage {
+  DISCOVERED
+  FETCHED
+  PARSED
+  NORMALIZED
+  DEDUPLICATED
+  MAPPED
+  VALIDATED
+  REVIEW
+  PUBLISHED
+  FAILED
+}
+
+enum JobStatus {
+  QUEUED
+  RUNNING
+  SUCCESS
+  FAILED
+  RETRY
+}
+
+enum RevisionState {
+  NEW
+  LEARNING
+  REVISE
+  GRADUATED
+  SUSPENDED
+}
+
+enum NodeType {
+  FAMILY
+  EXAM
+  STAGE
+  PAPER
+  SECTION
+  SUBJECT
+  UNIT
+  TOPIC
+  SUBTOPIC
+  CONCEPT
+}
+
+// ===========================================================================
+// Users & auth
+// ===========================================================================
+
+model User {
+  id                 String        @id @default(cuid()) @db.VarChar(32)
+  email              String        @unique
+  emailVerified      DateTime?
+  passwordHash       String?
+  name               String?
+  role               Role          @default(USER)
+  language           Language      @default(EN)
+  theme              String        @default("system")
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+  profile            Profile?
+  userExams          UserExam[]
+  progress           UserProgress[]
+  conceptMastery     ConceptMastery[]
+  attempts           QuestionAttempt[]
+  practiceSessions   PracticeSession[]
+  mockAttempts       MockAttempt[]
+  revisionItems      RevisionItem[]
+  bookmarks          Bookmark[]
+  notes              Note[]
+  mistakes           Mistake[]
+  studyPlans         StudyPlan[]
+  notifications      Notification[]
+  auditLogs          AuditLog[]
+  translationReviews Translation[]
+}
+
+model Profile {
+  id             String     @id @default(cuid()) @db.VarChar(32)
+  userId         String     @unique
+  user           User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name           String?
+  phone          String?
+  city           String?
+  state          String?
+  preparationLevel String?
+  headline       String?
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+}
+
+// ===========================================================================
+// Exams
+// ===========================================================================
+
+model ExamFamily {
+  id            String        @id @default(cuid()) @db.VarChar(32)
+  slug          String        @unique
+  name          String
+  nameTe        String?
+  description   String?
+  category      String        // CENTRAL | STATE | OTHER
+  regionScope   String?
+  displayOrder  Int           @default(0)
+  isActive      Boolean       @default(true)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  exams         Exam[]
+}
+
+model Exam {
+  id                  String          @id @default(cuid()) @db.VarChar(32)
+  slug                String          @unique
+  familyId            String
+  family              ExamFamily      @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  name                String
+  nameTe              String?
+  conductingBody      String?
+  conductingBodyTe    String?
+  description         String?
+  officialUrl         String?
+  lastVerifiedAt      DateTime?
+  isActive            Boolean         @default(true)
+  displayOrder        Int             @default(0)
+  createdAt           DateTime        @default(now())
+  updatedAt           DateTime        @updatedAt
+  stages              ExamStage[]
+  papers              ExamPaper[]
+  syllabi             Syllabus[]
+  patterns            ExamPattern[]
+  sources             ExamSource[]
+  questions           Question[]
+  mocks               MockTest[]
+  currentAffairExams  CurrentAffairExam[]
+  userExams           UserExam[]
+  studyPlans          StudyPlan[]
+  params              ExamParam[]
+}
+
+model ExamParam {
+  id          String   @id @default(cuid()) @db.VarChar(32)
+  examId      String
+  exam        Exam     @relation(fields: [examId], references: [id], onDelete: Cascade)
+  key         String
+  value       String
+  valueTe     String?
+  verifiedAt  DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([examId, key])
+}
+
+model ExamStage {
+  id           String       @id @default(cuid()) @db.VarChar(32)
+  examId       String
+  exam         Exam         @relation(fields: [examId], references: [id], onDelete: Cascade)
+  name         String
+  nameTe       String?
+  displayOrder Int          @default(0)
+  isActive     Boolean      @default(true)
+  papers       ExamPaper[]
+  patterns     ExamPattern[]
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  @@unique([examId, name])
+}
+
+model ExamPattern {
+  id                    String               @id @default(cuid()) @db.VarChar(32)
+  examId                String
+  exam                  Exam                 @relation(fields: [examId], references: [id], onDelete: Cascade)
+  stageId               String?
+  stage                 ExamStage?           @relation(fields: [stageId], references: [id], onDelete: SetNull)
+  name                  String
+  isActive              Boolean              @default(false)
+  sourceDescription     String?
+  sourceUrl             String?
+  verifiedAt            DateTime?
+  verifiedById          String?
+  createdAt             DateTime             @default(now())
+  updatedAt             DateTime             @updatedAt
+  versions              ExamPatternVersion[]
+}
+
+model ExamPatternVersion {
+  id               String         @id @default(cuid()) @db.VarChar(32)
+  patternId        String
+  pattern          ExamPattern    @relation(fields: [patternId], references: [id], onDelete: Cascade)
+  versionLabel     String
+  totalQuestions   Int?
+  totalMarks       Int?
+  durationMinutes  Int?
+  negativeMarking  Boolean        @default(false)
+  negativeMarksPer Float?
+  createdAt        DateTime       @default(now())
+  supersededAt     DateTime?
+  isCurrent        Boolean        @default(true)
+  verifiedSource   String?
+  markings         Int            @default(1)
+  sections         ExamSection[]
+  mocks            MockTest[]
+}
+
+model ExamSection {
+  id                String              @id @default(cuid()) @db.VarChar(32)
+  patternVersionId  String
+  patternVersion    ExamPatternVersion  @relation(fields: [patternVersionId], references: [id], onDelete: Cascade)
+  name              String
+  nameTe            String?
+  questionCount     Int?
+  marks             Int?
+  durationMinutes   Int?
+  negativeMarking   Boolean?
+  displayOrder      Int                 @default(0)
+  papers            ExamPaper[]
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+}
+
+model ExamPaper {
+  id           String       @id @default(cuid()) @db.VarChar(32)
+  examId       String
+  exam         Exam         @relation(fields: [examId], references: [id], onDelete: Cascade)
+  stageId      String?
+  stage        ExamStage?   @relation(fields: [stageId], references: [id], onDelete: SetNull)
+  sectionId    String?
+  section      ExamSection? @relation(fields: [sectionId], references: [id], onDelete: SetNull)
+  name         String
+  nameTe       String?
+  code         String?
+  displayOrder Int          @default(0)
+  questions    Question[]
+  mocks        MockTest[]
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  @@unique([examId, name])
+}
+
+model ExamSource {
+  id          String   @id @default(cuid()) @db.VarChar(32)
+  examId      String
+  exam        Exam     @relation(fields: [examId], references: [id], onDelete: Cascade)
+  documentId  String?
+  document    SourceDocument? @relation(fields: [documentId], references: [id], onDelete: SetNull)
+  sourceType  String
+  url         String
+  title       String?
+  lastCheckedAt DateTime?
+  createdAt   DateTime @default(now())
+
+  @@index([examId])
+}
+
+// ===========================================================================
+// Syllabus
+// ===========================================================================
+
+model Syllabus {
+  id          String           @id @default(cuid()) @db.VarChar(32)
+  examId      String
+  exam        Exam             @relation(fields: [examId], references: [id], onDelete: Cascade)
+  name        String
+  isActive    Boolean          @default(true)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  versions    SyllabusVersion[]
+
+  @@unique([examId, name])
+}
+
+model SyllabusVersion {
+  id           String          @id @default(cuid()) @db.VarChar(32)
+  syllabusId   String
+  syllabus     Syllabus        @relation(fields: [syllabusId], references: [id], onDelete: Cascade)
+  versionLabel String
+  sourceUrl    String?
+  sourceDocumentId String?
+  isCurrent    Boolean         @default(true)
+  supersededAt DateTime?
+  publishedAt  DateTime?
+  verifiedAt   DateTime?
+  createdAt    DateTime        @default(now())
+  nodes        SyllabusNode[]
+}
+
+model SyllabusNode {
+  id               String            @id @default(cuid()) @db.VarChar(32)
+  versionId        String
+  version          SyllabusVersion   @relation(fields: [versionId], references: [id], onDelete: Cascade)
+  parentId         String?
+  parent           SyllabusNode?     @relation("SyllabusTree", fields: [parentId], references: [id], onDelete: Cascade)
+  children         SyllabusNode[]    @relation("SyllabusTree")
+  nodeType         NodeType
+  title            String
+  titleTe          String?
+  description      String?
+  descriptionTe    String?
+  order            Int               @default(0)
+  subjectId        String?
+  subject          Subject?          @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+  topicId          String?
+  topic            Topic?            @relation(fields: [topicId], references: [id], onDelete: SetNull)
+  conceptId        String?
+  concept          Concept?          @relation(fields: [conceptId], references: [id], onDelete: SetNull)
+  sourceDocumentId String?
+  status           VerificationStatus @default(UNVERIFIED)
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+  @@index([versionId, parentId])
+  @@index([nodeType])
+}
+
+// ===========================================================================
+// Learning taxonomy: Subject / Topic / Subtopic / Concept
+// ===========================================================================
+
+model Subject {
+  id          String      @id @default(cuid()) @db.VarChar(32)
+  slug        String      @unique
+  name        String
+  nameTe      String?
+  description String?
+  displayOrder Int        @default(0)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  topics      Topic[]
+  concepts    Concept[]
+  questions   Question[]
+  syllabusNodes SyllabusNode[]
+}
+
+model Topic {
+  id          String      @id @default(cuid()) @db.VarChar(32)
+  slug        String      @unique
+  subjectId   String
+  subject     Subject     @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  name        String
+  nameTe      String?
+  description String?
+  displayOrder Int        @default(0)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  subtopics   Subtopic[]
+  concepts    Concept[]
+  questions   Question[]
+  syllabusNodes SyllabusNode[]
+}
+
+model Subtopic {
+  id          String      @id @default(cuid()) @db.VarChar(32)
+  slug        String      @unique
+  topicId     String
+  topic       Topic       @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  name        String
+  nameTe      String?
+  description String?
+  displayOrder Int        @default(0)
+  concepts    Concept[]
+  questions   Question[]
+}
+
+model Concept {
+  id            String            @id @default(cuid()) @db.VarChar(32)
+  slug          String            @unique
+  subjectId     String?
+  subject       Subject?          @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+  topicId       String?
+  topic         Topic?            @relation(fields: [topicId], references: [id], onDelete: SetNull)
+  subtopicId    String?
+  subtopic      Subtopic?         @relation(fields: [subtopicId], references: [id], onDelete: SetNull)
+  name          String
+  nameTe        String?
+  oneLiner      String?
+  oneLinerTe    String?
+  whyItMatters  String?
+  whyItMattersTe String?
+  coreContent   String?
+  coreContentTe String?
+  importantFacts String?
+  importantFactsTe String?
+  example       String?
+  exampleTe     String?
+  commonConfusion String?
+  commonConfusionTe String?
+  memoryHook    String?
+  memoryHookTe  String?
+  status        VerificationStatus @default(NEEDS_REVIEW)
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+  relations     ConceptRelation[] @relation("ConceptA")
+  relatedFrom   ConceptRelation[] @relation("ConceptB")
+  questions     Question[]
+  revisions     RevisionItem[]
+  mastery       ConceptMastery[]
+  learningContent LearningContent[]
+  bookmarks     Bookmark[]
+  notes         Note[]
+  mistakes      Mistake[]
+  syllabusNodes SyllabusNode[]
+
+  @@index([topicId])
+  @@index([subjectId])
+}
+
+model ConceptRelation {
+  id               String       @id @default(cuid()) @db.VarChar(32)
+  fromConceptId    String
+  fromConcept      Concept      @relation("ConceptA", fields: [fromConceptId], references: [id], onDelete: Cascade)
+  toConceptId      String
+  toConcept        Concept      @relation("ConceptB", fields: [toConceptId], references: [id], onDelete: Cascade)
+  relationType     RelationType
+  strength         Int          @default(5)
+  createdAt        DateTime     @default(now())
+
+  @@unique([fromConceptId, toConceptId, relationType])
+  @@index([toConceptId])
+}
+
+// ===========================================================================
+// Sources & provenance
+// ===========================================================================
+
+model SourceOrganization {
+  id             String           @id @default(cuid()) @db.VarChar(32)
+  slug           String           @unique
+  name           String
+  nameTe         String?
+  type           String?          // UPSC | SSC | NCERT | ...
+  officialUrl    String?
+  description    String?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  documents      SourceDocument[]
+}
+
+model SourceDocument {
+  id                String                 @id @default(cuid()) @db.VarChar(32)
+  organizationId    String?
+  organization      SourceOrganization?    @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+  title             String
+  canonicalUrl      String?
+  sourceUrl         String?
+  publicationDate   DateTime?
+  retrievedAt       DateTime?
+  contentHash       String?
+  language          Language               @default(EN)
+  usageRights       UsageRights            @default(UNKNOWN)
+  verificationStatus VerificationStatus    @default(UNVERIFIED)
+  reviewedById      String?
+  reviewedAt        DateTime?
+  createdAt         DateTime               @default(now())
+  updatedAt         DateTime               @updatedAt
+  versions          SourceDocumentVersion[]
+  examSources       ExamSource[]
+  books             Book[]
+  questions         QuestionSource[]
+  currentAffairs    CurrentAffairSource[]
+  ingestionResults  IngestionResult[]
+
+  @@unique([canonicalUrl])
+}
+
+model SourceDocumentVersion {
+  id            String           @id @default(cuid()) @db.VarChar(32)
+  documentId    String
+  document      SourceDocument   @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  versionLabel  String
+  url           String?
+  contentHash   String?
+  language      Language         @default(EN)
+  isCurrent     Boolean          @default(true)
+  supersededAt  DateTime?
+  createdAt     DateTime         @default(now())
+  pageReference String?
+  chapterTitle  String?
+}
+
+// ===========================================================================
+// Books / Textbooks
+// ===========================================================================
+
+model Book {
+  id           String       @id @default(cuid()) @db.VarChar(32)
+  slug         String       @unique
+  title        String
+  author       String?
+  publisher    String?
+  category     String?      // NCERT | REFERENCE | ...
+  classLevel   String?
+  subject      String?
+  language     Language     @default(EN)
+  coverUrl     String?
+  description  String?
+  sourceDocumentId String?
+  sourceDocument SourceDocument? @relation(fields: [sourceDocumentId], references: [id], onDelete: SetNull)
+  readerUrl    String?      // external official reader link when not self-hosted
+  usageRights  UsageRights  @default(UNKNOWN)
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  editions     BookEdition[]
+  chapters     BookChapter[]
+  bookmarks    Bookmark[]
+  notes        Note[]
+}
+
+model BookEdition {
+  id        String @id @default(cuid()) @db.VarChar(32)
+  bookId    String
+  book      Book   @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  edition   String
+  year      String?
+  isbn      String?
+  chapters  BookChapter[]
+  createdAt DateTime @default(now())
+}
+
+model BookChapter {
+  id          String          @id @default(cuid()) @db.VarChar(32)
+  bookId      String
+  book        Book            @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  editionId   String?
+  edition     BookEdition?    @relation(fields: [editionId], references: [id], onDelete: SetNull)
+  title       String
+  chapterNo   Int?            @default(0)
+  pageStart   Int?
+  pageEnd     Int?
+  order       Int             @default(0)
+  readingContent String?      // stored when self-hosting is permitted
+  externalUrl String?         // official source link when not self-hosted
+  contentHash String?
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  readingProgress Bookmark[]
+}
+
+// ===========================================================================
+// Learning content
+// ===========================================================================
+
+model LearningContent {
+  id          String                  @id @default(cuid()) @db.VarChar(32)
+  conceptId   String?
+  concept     Concept?                @relation(fields: [conceptId], references: [id], onDelete: Cascade)
+  slug        String                  @unique
+  title       String
+  language    Language                @default(EN)
+  status      VerificationStatus      @default(NEEDS_REVIEW)
+  body        String?
+  createdAt   DateTime                @default(now())
+  updatedAt   DateTime                @updatedAt
+  versions    LearningContentVersion[]
+}
+
+model LearningContentVersion {
+  id             String           @id @default(cuid()) @db.VarChar(32)
+  contentId      String
+  content        LearningContent  @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  versionLabel   String
+  body           String
+  isCurrent      Boolean          @default(true)
+  supersededAt   DateTime?
+  createdAt      DateTime         @default(now())
+}
+
+// ===========================================================================
+// Questions
+// ===========================================================================
+
+model Question {
+  id                 String            @id @default(cuid()) @db.VarChar(32)
+  type               QuestionType
+  examId             String?
+  exam               Exam?             @relation(fields: [examId], references: [id], onDelete: SetNull)
+  year               Int?
+  paperId            String?
+  paper              ExamPaper?        @relation(fields: [paperId], references: [id], onDelete: SetNull)
+  subjectId          String?
+  subject            Subject?          @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+  topicId            String?
+  topic              Topic?            @relation(fields: [topicId], references: [id], onDelete: SetNull)
+  subtopicId         String?
+  subtopic           Subtopic?         @relation(fields: [subtopicId], references: [id], onDelete: SetNull)
+  conceptId          String?
+  concept            Concept?          @relation(fields: [conceptId], references: [id], onDelete: SetNull)
+  question           String
+  questionTe         String?
+  difficulty         Difficulty        @default(MEDIUM)
+  questionFormat     QuestionFormat    @default(MCQ)
+  language           Language          @default(EN)
+  correctAnswerIndex Int?
+  status             VerificationStatus @default(NEEDS_REVIEW)
+  contentHash        String?
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+  options            QuestionOption[]
+  explanation        QuestionExplanation?
+  sources            QuestionSource[]
+  mappings           QuestionMapping[]
+  attempts           QuestionAttempt[]
+  mistakes           Mistake[]
+  revisionItems      RevisionItem[]
+  currentAffairQuestions CurrentAffairQuestion[]
+  mockQuestions      MockQuestion[]
+
+  @@index([examId, year])
+  @@index([topicId])
+  @@index([conceptId])
+  @@index([type])
+  @@unique([contentHash])
+}
+
+model QuestionOption {
+  id         String   @id @default(cuid()) @db.VarChar(32)
+  questionId String
+  question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  index      Int
+  text       String
+  textTe     String?
+  createdAt  DateTime @default(now())
+
+  @@unique([questionId, index])
+}
+
+model QuestionExplanation {
+  id          String   @id @default(cuid()) @db.VarChar(32)
+  questionId  String   @unique
+  question    Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  body        String
+  bodyTe      String?
+  whyOthers   String?
+  whyOthersTe String?
+  status      VerificationStatus @default(NEEDS_REVIEW)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model QuestionSource {
+  id         String         @id @default(cuid()) @db.VarChar(32)
+  questionId String
+  question   Question       @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  documentId String?
+  document   SourceDocument? @relation(fields: [documentId], references: [id], onDelete: SetNull)
+  reference  String?       // e.g. "APPSC Group II 2023 Paper I Q34"
+  createdAt  DateTime      @default(now())
+
+  @@index([questionId])
+}
+
+model QuestionMapping {
+  id         String   @id @default(cuid()) @db.VarChar(32)
+  questionId String
+  question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  examId     String?
+  topicId    String?
+  conceptId  String?
+  confidence Int      @default(3)
+  createdAt  DateTime @default(now())
+
+  @@index([questionId])
+  @@index([conceptId])
+}
+
+// ===========================================================================
+// Learning activity
+// ===========================================================================
+
+model QuestionAttempt {
+  id           String       @id @default(cuid()) @db.VarChar(32)
+  userId       String
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  questionId   String
+  question     Question     @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  sessionId    String?
+  practiceSession PracticeSession? @relation(fields: [sessionId], references: [id], onDelete: SetNull)
+  selectedIndex Int?
+  isCorrect    Boolean?
+  timeMs       Int?
+  wasMarked    Boolean      @default(false)
+  createdAt    DateTime     @default(now())
+
+  @@index([userId, createdAt])
+  @@index([questionId])
+}
+
+model PracticeSession {
+  id          String         @id @default(cuid()) @db.VarChar(32)
+  userId      String
+  user        User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  mode        PracticeMode
+  topicId     String?
+  subjectId   String?
+  examId      String?
+  questionIds String?
+  total       Int            @default(0)
+  correct     Int            @default(0)
+  startedAt   DateTime       @default(now())
+  endedAt     DateTime?
+  attempts    QuestionAttempt[]
+  createdAt   DateTime       @default(now())
+
+  @@index([userId, startedAt])
+}
+
+model UserProgress {
+  id        String   @id @default(cuid()) @db.VarChar(32)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  examId    String?
+  subjectId String?
+  topicId   String?
+  points    Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+}
+
+model ConceptMastery {
+  id        String   @id @default(cuid()) @db.VarChar(32)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  conceptId String
+  concept   Concept  @relation(fields: [conceptId], references: [id], onDelete: Cascade)
+  level     Int      @default(0) // 0-100
+  attempts  Int      @default(0)
+  correct   Int      @default(0)
+  lastPracticedAt DateTime?
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, conceptId])
+  @@index([conceptId])
+}
+
+model Mistake {
+  id               String          @id @default(cuid()) @db.VarChar(32)
+  userId           String
+  user             User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  questionId       String?
+  question         Question?       @relation(fields: [questionId], references: [id], onDelete: SetNull)
+  conceptId        String?
+  concept          Concept?        @relation(fields: [conceptId], references: [id], onDelete: SetNull)
+  category         MistakeCategory @default(CONCEPT)
+  yourAnswer       String?
+  correctAnswer    String?
+  count            Int             @default(1)
+  resolved         Boolean         @default(false)
+  resolvedAt       DateTime?
+  note             String?
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+
+  @@index([userId, createdAt])
+  @@index([conceptId])
+}
+
+model RevisionItem {
+  id         String       @id @default(cuid()) @db.VarChar(32)
+  userId     String
+  user       User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  conceptId  String?
+  concept    Concept?     @relation(fields: [conceptId], references: [id], onDelete: SetNull)
+  questionId String?
+  question   Question?    @relation(fields: [questionId], references: [id], onDelete: SetNull)
+  state      RevisionState @default(NEW)
+  intervalDays Int        @default(1)
+  dueAt      DateTime
+  lapses     Int          @default(0)
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+  schedule   RevisionSchedule[]
+
+  @@index([userId, dueAt])
+}
+
+model RevisionSchedule {
+  id          String       @id @default(cuid()) @db.VarChar(32)
+  revisionId  String
+  revision    RevisionItem @relation(fields: [revisionId], references: [id], onDelete: Cascade)
+  reviewAt    DateTime
+  rating      Int?         // 0-3 (again, hard, good, easy)
+  completedAt DateTime?
+  createdAt   DateTime     @default(now())
+}
+
+model Bookmark {
+  id         String       @id @default(cuid()) @db.VarChar(32)
+  userId     String
+  user       User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  conceptId  String?
+  concept    Concept?     @relation(fields: [conceptId], references: [id], onDelete: SetNull)
+  bookId     String?
+  book       Book?        @relation(fields: [bookId], references: [id], onDelete: SetNull)
+  chapterId  String?
+  chapter    BookChapter? @relation(fields: [chapterId], references: [id], onDelete: SetNull)
+  questionId String?
+  location   String?
+  createdAt  DateTime     @default(now())
+
+  @@index([userId])
+}
+
+model Note {
+  id        String   @id @default(cuid()) @db.VarChar(32)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  conceptId String?
+  concept   Concept? @relation(fields: [conceptId], references: [id], onDelete: SetNull)
+  bookId    String?
+  book      Book?    @relation(fields: [bookId], references: [id], onDelete: SetNull)
+  chapterId String?
+  title     String?
+  body      String
+  pinned    Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+}
+
+// ===========================================================================
+// Mocks
+// ===========================================================================
+
+model MockTest {
+  id                String              @id @default(cuid()) @db.VarChar(32)
+  slug              String              @unique
+  examId            String?
+  exam              Exam?               @relation(fields: [examId], references: [id], onDelete: SetNull)
+  paperId           String?
+  paper             ExamPaper?          @relation(fields: [paperId], references: [id], onDelete: SetNull)
+  patternVersionId  String?
+  patternVersion    ExamPatternVersion? @relation(fields: [patternVersionId], references: [id], onDelete: SetNull)
+  type              MockType
+  title             String
+  description       String?
+  questionCount     Int?
+  durationMinutes   Int?
+  markedPerCorrect  Float               @default(1)
+  negativePerWrong  Float               @default(0)
+  isActive          Boolean             @default(true)
+  isPublished       Boolean             @default(false)
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+  versions          MockTestVersion[]
+}
+
+model MockTestVersion {
+  id        String        @id @default(cuid()) @db.VarChar(32)
+  mockId    String
+  mock      MockTest      @relation(fields: [mockId], references: [id], onDelete: Cascade)
+  versionLabel String
+  questions MockQuestion[]
+  attempts  MockAttempt[]
+  isCurrent Boolean       @default(true)
+  createdAt DateTime      @default(now())
+}
+
+model MockQuestion {
+  id           String         @id @default(cuid()) @db.VarChar(32)
+  versionId    String
+  version      MockTestVersion @relation(fields: [versionId], references: [id], onDelete: Cascade)
+  questionId   String
+  question     Question       @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  displayOrder Int            @default(0)
+  sectionName  String?
+
+  @@unique([versionId, questionId])
+  @@unique([versionId, displayOrder])
+}
+
+model MockAttempt {
+  id          String       @id @default(cuid()) @db.VarChar(32)
+  mockVersionId String
+  mockVersion MockTestVersion @relation(fields: [mockVersionId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  startedAt   DateTime     @default(now())
+  submittedAt DateTime?
+  score       Float?
+  maxScore    Float?
+  correct     Int?
+  wrong       Int?
+  skipped     Int?
+  attempted   Int?
+  accuracy    Float?
+  timePerQuestion Int?
+  answers     MockAnswer[]
+  createdAt   DateTime     @default(now())
+
+  @@index([userId, startedAt])
+}
+
+model MockAnswer {
+  id          String      @id @default(cuid()) @db.VarChar(32)
+  attemptId   String
+  attempt     MockAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  questionId  String
+  selectedIndex Int?
+  isCorrect   Boolean?
+  timeMs      Int?
+  wasMarked   Boolean     @default(false)
+
+  @@index([attemptId])
+}
+
+// ===========================================================================
+// Current affairs
+// ===========================================================================
+
+model CurrentAffair {
+  id          String    @id @default(cuid()) @db.VarChar(32)
+  slug        String    @unique
+  category    String
+  headline    String
+  headlineTe  String?
+  date        DateTime
+  event       String?
+  whyItMatters String?
+  background  String?
+  keyFacts    String?
+  linkedConceptId String?
+  relatedStatic  String?
+  status      VerificationStatus @default(NEEDS_REVIEW)
+  isPublished Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  sources     CurrentAffairSource[]
+  exams       CurrentAffairExam[]
+  practiceQuestions CurrentAffairQuestion[]
+}
+
+model CurrentAffairExam {
+  id            String        @id @default(cuid()) @db.VarChar(32)
+  currentAffairId String
+  currentAffair CurrentAffair @relation(fields: [currentAffairId], references: [id], onDelete: Cascade)
+  examId        String
+  exam          Exam          @relation(fields: [examId], references: [id], onDelete: Cascade)
+  createdAt     DateTime      @default(now())
+
+  @@unique([currentAffairId, examId])
+}
+
+model CurrentAffairQuestion {
+  id              String       @id @default(cuid()) @db.VarChar(32)
+  currentAffairId String
+  currentAffair   CurrentAffair @relation(fields: [currentAffairId], references: [id], onDelete: Cascade)
+  questionId      String
+  question        Question     @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  createdAt       DateTime     @default(now())
+
+  @@unique([currentAffairId, questionId])
+}
+
+model CurrentAffairSource {
+  id            String         @id @default(cuid()) @db.VarChar(32)
+  currentAffairId String
+  currentAffair CurrentAffair  @relation(fields: [currentAffairId], references: [id], onDelete: Cascade)
+  documentId    String?
+  document      SourceDocument? @relation(fields: [documentId], references: [id], onDelete: SetNull)
+  url           String
+  title         String?
+  publishedAt   DateTime?
+  createdAt     DateTime       @default(now())
+
+  @@index([currentAffairId])
+}
+
+// ===========================================================================
+// Study plan
+// ===========================================================================
+
+model StudyPlan {
+  id            String          @id @default(cuid()) @db.VarChar(32)
+  userId        String
+  user          User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  examId        String
+  exam          Exam            @relation(fields: [examId], references: [id], onDelete: Cascade)
+  targetDate    DateTime?
+  hoursPerDay   Float?
+  currentLevel  String?
+  active        Boolean         @default(true)
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+  items         StudyPlanItem[]
+}
+
+model StudyPlanItem {
+  id         String    @id @default(cuid()) @db.VarChar(32)
+  planId     String
+  plan       StudyPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+  day        Int
+  subjectId  String?
+  topicId    String?
+  conceptId  String?
+  taskType   String    // LEARN | PRACTICE | REVISION | MOCK
+  title      String
+  done       Boolean   @default(false)
+  dueDate    DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([planId, day])
+}
+
+// ===========================================================================
+// User exams, notifications
+// ===========================================================================
+
+model UserExam {
+  id        String   @id @default(cuid()) @db.VarChar(32)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  examId    String
+  exam      Exam     @relation(fields: [examId], references: [id], onDelete: Cascade)
+  isPrimary Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, examId])
+  @@index([examId])
+}
+
+model Notification {
+  id        String   @id @default(cuid()) @db.VarChar(32)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      String
+  title     String
+  body      String?
+  link      String?
+  readAt    DateTime?
+  createdAt DateTime @default(now())
+
+  @@index([userId, readAt])
+}
+
+// ===========================================================================
+// Translations & audit
+// ===========================================================================
+
+model Translation {
+  id           String            @id @default(cuid()) @db.VarChar(32)
+  language     Language
+  entityType   String            // Concept | Question | SyllabusNode | ...
+  entityId     String
+  field        String            // coreContent | name | ...
+  value        String
+  status       TranslationStatus @default(MISSING)
+  reviewedById String?
+  reviewedBy   User?             @relation(fields: [reviewedById], references: [id], onDelete: SetNull)
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+
+  @@unique([language, entityType, entityId, field])
+  @@index([entityType, entityId])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid()) @db.VarChar(32)
+  actorId   String?
+  actor     User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  action    String
+  entityType String
+  entityId  String?
+  meta      Json?
+  createdAt DateTime @default(now())
+
+  @@index([entityType, entityId])
+  @@index([actorId])
+}
+
+// ===========================================================================
+// Content ingestion pipeline
+// ===========================================================================
+
+model IngestionJob {
+  id         String       @id @default(cuid()) @db.VarChar(32)
+  type       String       // discover | fetch | parse | map | validate | translate | current-affairs
+  sourceKey  String?
+  status     JobStatus    @default(QUEUED)
+  stage      IngestionStage @default(DISCOVERED)
+  attempts   Int          @default(0)
+  startedAt  DateTime?
+  finishedAt DateTime?
+  error      String?
+  createdAt  DateTime     @default(now())
+  results    IngestionResult[]
+
+  @@index([status])
+  @@index([sourceKey, type])
+}
+
+model IngestionResult {
+  id           String             @id @default(cuid()) @db.VarChar(32)
+  jobId        String?
+  job          IngestionJob?      @relation(fields: [jobId], references: [id], onDelete: SetNull)
+  documentId   String?
+  document     SourceDocument?    @relation(fields: [documentId], references: [id], onDelete: SetNull)
+  kind         String             // question | syllabus | current-affair | document
+  entityId     String?
+  summary      String?
+  score        Float?
+  status       VerificationStatus @default(UNVERIFIED)
+  createdAt    DateTime           @default(now())
+
+  @@index([jobId])
+  @@index([documentId])
+}

@@ -1,0 +1,103 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ===========================================================================
+   PAATAM design tokens
+   Learn. Practice. Master.
+   Editorial, calm, trustworthy. See DESIGN_SYSTEM.md.
+   =========================================================================== */
+
+@theme {
+  /* Typography */
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-telugu: var(--font-noto-telugu), var(--font-inter), sans-serif;
+
+  /* Semantic colors — light */
+  --color-background: #f6f4ee;   /* warm off-white */
+  --color-foreground: #1c2431;   /* deep ink */
+  --color-surface: #ffffff;
+  --color-muted: #f1eee7;
+  --color-muted-foreground: #6b7280;
+  --color-border: #e5e0d5;
+  --color-primary: #16233b;      /* deep navy */
+  --color-primary-foreground: #f7f5ef;
+  --color-secondary: #3f6fb5;    /* muted blue */
+  --color-secondary-foreground: #ffffff;
+  --color-accent: #c07a2d;       /* muted saffron / warm amber */
+  --color-accent-foreground: #ffffff;
+  --color-success: #3f7d52;      /* muted green */
+  --color-success-foreground: #ffffff;
+  --color-warning: #8a6d1f;      /* muted amber */
+  --color-warning-foreground: #ffffff;
+  --color-error: #a44d3e;        /* muted red */
+  --color-error-foreground: #ffffff;
+  --color-ring: #3f6fb5;
+
+  /* Restrained radii */
+  --radius-card: 10px;
+  --radius-input: 8px;
+  --radius-btn: 8px;
+
+  --shadow-soft: 0 1px 2px rgba(22, 35, 59, 0.05);
+  --shadow-pop: 0 10px 30px -12px rgba(22, 35, 59, 0.18);
+
+  --container-measure: 52rem; /* ~830px reading width */
+}
+
+:root {
+  --background: #f6f4ee;
+  --foreground: #1c2431;
+}
+
+.dark {
+  --background: #151a23;
+  --foreground: #e8e6de;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.font-telugu {
+  font-family: var(--font-telugu);
+}
+
+/* Focus visibility */
+:focus-visible {
+  outline: 2px solid var(--color-ring);
+  outline-offset: 2px;
+}
+
+/* Minimum grid/motion accessibility */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Reading measure */
+.measure {
+  max-width: var(--container-measure);
+}
+
+/* Hide scrollbar for question palettes / nav while staying scrollable */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Prose safety for learning content */
+.prose-paatam p {
+  line-height: 1.78;
+}
