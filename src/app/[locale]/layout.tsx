@@ -7,9 +7,10 @@ import { AppShell } from "@/components/shell/app-shell";
 import { inter, notoTelugu } from "@/app/fonts";
 import "../globals.css";
 
-export function generateStaticParams() {
-  return routing.locales.map((locale) => ({ locale }));
-}
+// The entire app is DB-driven and interactive; never pre-render at build time
+// (build-time rendering would query the database, which may not be reachable
+// during deployment builds on Vercel).
+export const dynamic = "force-dynamic";
 
 export default async function LocaleLayout({
   children,
