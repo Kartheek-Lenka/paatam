@@ -5,54 +5,64 @@
 /* ===========================================================================
    PAATAM design tokens
    Learn. Practice. Master.
-   Editorial, calm, trustworthy. See DESIGN_SYSTEM.md.
+   Premium, editorial, calm, trustworthy.
    =========================================================================== */
 
 @theme {
   /* Typography */
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-manrope), var(--font-inter), ui-sans-serif, sans-serif;
   --font-telugu: var(--font-noto-telugu), var(--font-inter), sans-serif;
 
   /* Semantic colors — light */
-  --color-background: #f6f4ee;   /* warm off-white */
-  --color-foreground: #1c2431;   /* deep ink */
+  --color-background: #f7f5ef;   /* warm ivory */
+  --color-foreground: #10233f;   /* deep ink navy */
   --color-surface: #ffffff;
-  --color-muted: #f1eee7;
-  --color-muted-foreground: #6b7280;
-  --color-border: #e5e0d5;
-  --color-primary: #16233b;      /* deep navy */
+  --color-muted: #f1eee5;
+  --color-muted-foreground: #667085;
+  --color-border: #e7e2d6;
+
+  /* Brand */
+  --color-primary: #0b1f3a;      /* deep ink navy */
   --color-primary-foreground: #f7f5ef;
-  --color-secondary: #3f6fb5;    /* muted blue */
+  --color-secondary: #243b6b;    /* royal indigo */
   --color-secondary-foreground: #ffffff;
-  --color-accent: #c07a2d;       /* muted saffron / warm amber */
-  --color-accent-foreground: #ffffff;
-  --color-success: #3f7d52;      /* muted green */
+  --color-accent: #f2a33a;       /* warm saffron */
+  --color-accent-foreground: #10233f;
+
+  --color-success: #2f8f68;      /* muted green */
   --color-success-foreground: #ffffff;
-  --color-warning: #8a6d1f;      /* muted amber */
+  --color-warning: #8a6d1f;
   --color-warning-foreground: #ffffff;
-  --color-error: #a44d3e;        /* muted red */
+  --color-error: #c94a4a;        /* muted red */
   --color-error-foreground: #ffffff;
-  --color-ring: #3f6fb5;
+  --color-teal: #168c88;         /* learning/mastery */
+  --color-ring: #3a5cc0;
 
-  /* Restrained radii */
-  --radius-card: 10px;
-  --radius-input: 8px;
-  --radius-btn: 8px;
+  /* Radius */
+  --radius-card: 16px;
+  --radius-input: 12px;
+  --radius-btn: 12px;
 
-  --shadow-soft: 0 1px 2px rgba(22, 35, 59, 0.05);
-  --shadow-pop: 0 10px 30px -12px rgba(22, 35, 59, 0.18);
+  /* Shadows */
+  --shadow-soft: 0 1px 2px rgba(11, 31, 58, 0.04), 0 1px 3px rgba(11, 31, 58, 0.06);
+  --shadow-pop: 0 1px 3px rgba(11, 31, 58, 0.08), 0 12px 30px -10px rgba(11, 31, 58, 0.22);
 
   --container-measure: 52rem; /* ~830px reading width */
 }
 
+/* ===========================================================================
+   Dark theme tokens
+   =========================================================================== */
 :root {
-  --background: #f6f4ee;
-  --foreground: #1c2431;
+  --background: #f7f5ef;
+  --foreground: #10233f;
 }
 
 .dark {
-  --background: #151a23;
-  --foreground: #e8e6de;
+  --background: #0d1524;
+  --foreground: #eef2fa;
+  color-scheme: dark;
 }
 
 body {
@@ -63,8 +73,23 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+.font-display {
+  font-family: var(--font-display);
+}
+
 .font-telugu {
   font-family: var(--font-telugu);
+}
+
+/* ---- Utility surfaces (premium, layered) ---- */
+.surface {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-soft);
+}
+.dark .surface {
+  border-color: color-mix(in srgb, var(--color-border) 40%, transparent);
 }
 
 /* Focus visibility */
@@ -81,6 +106,26 @@ body {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Soft background dot grid for hero/panels */
+.dot-grid {
+  background-image: radial-gradient(rgb(11 31 58 / 0.07) 1px, transparent 1px);
+  background-size: 26px 26px;
+}
+.dark .dot-grid {
+  background-image: radial-gradient(rgb(238 242 250 / 0.06) 1px, transparent 1px);
+}
+
+/* Brand glow blobs */
+.glow-navy {
+  background: radial-gradient(closest-side, rgb(36 59 107 / 0.14), transparent);
+}
+.glow-saffron {
+  background: radial-gradient(closest-side, rgb(242 163 58 / 0.14), transparent);
+}
+.glow-teal {
+  background: radial-gradient(closest-side, rgb(22 140 136 / 0.12), transparent);
 }
 
 /* Reading measure */

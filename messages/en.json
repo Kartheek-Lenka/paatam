@@ -186,7 +186,6 @@
     "duration": "Duration",
     "questions": "Questions",
     "marking": "Marking",
-    "questions": "Questions",
     "negativeMarking": "Negative marking",
     "instructions": "Instructions",
     "saveAndNext": "Save & next",
@@ -279,9 +278,17 @@
     "noneYet": "No textbooks published yet."
   },
   "profile": {
-    "title": "Profile",
+    "title": "Account settings",
     "role": "Role",
-    "memberSince": "Member since"
+    "memberSince": "Member since",
+    "account": "Profile",
+    "appearance": "Appearance",
+    "theme": "Theme",
+    "themeHint": "Switch between light and dark appearance",
+    "danger": "Sign out",
+    "dangerHint": "End your session on this device",
+    "signOut": "Sign out",
+    "member": "Member"
   },
   "analytics": {
     "title": "Analytics",
@@ -317,7 +324,9 @@
     "emailInUse": "An account with this email already exists.",
     "genericError": "Something went wrong. Please try again.",
     "serverError": "A server error occurred. Please try again.",
-    "validationError": "Please check your details and try again."
+    "validationError": "Please check your details and try again.",
+    "loginSubtitle": "Welcome back. Continue where you left off.",
+    "signupSubtitle": "Start preparing smarter in minutes."
   },
   "welcome": {
     "tagline": "Learn. Practice. Master.",
@@ -329,5 +338,57 @@
     "advanced": "Advanced",
     "getStarted": "Get started",
     "skip": "Skip for now"
+  },
+  "landing": {
+    "nav": {
+      "exams": "Exams",
+      "how": "How it works",
+      "features": "Features",
+      "signIn": "Sign in",
+      "start": "Start Preparing"
+    },
+    "hero": {
+      "badge": "Intelligent exam preparation",
+      "title1": "Prepare smarter.",
+      "title2": "Remember longer.",
+      "title3": "Master your exam.",
+      "lead": "An intelligent preparation platform built for competitive and government exams — helping you understand concepts, practice effectively, revise at the right time, and master what matters.",
+      "primaryCta": "Start Preparing",
+      "secondaryCta": "Explore Exams",
+      "trust1": "Concept-first learning",
+      "trust2": "Exam-specific syllabus",
+      "trust3": "Practice-driven prep"
+    },
+    "exams": {
+      "title": "Prepare for the exam you are targeting.",
+      "lead": "Structured preparation built around the syllabus that matters for your goal."
+    },
+    "method": {
+      "badge": "The PAATAM Method",
+      "title": "Learning that sticks.",
+      "lead": "A proven loop that turns passive reading into long-term mastery."
+    },
+    "why": {
+      "badge": "Why PAATAM",
+      "title": "Built differently, on purpose.",
+      "lead": "Most prep tools dump content and hope you remember it. PAATAM is designed around how serious aspirants actually learn."
+    },
+    "finalCta": {
+      "badge": "Start now",
+      "title": "Your preparation starts with one concept.",
+      "lead": "Build your understanding. Practice with purpose. Revise intelligently. Master your exam.",
+      "cta": "Start Preparing",
+      "note": "Free to begin · No credit card · For serious aspirants"
+    },
+    "footer": {
+      "tagline": "An intelligent preparation platform for competitive and government exams across India. Learn. Practice. Master.",
+      "product": "Product",
+      "company": "Company",
+      "about": "About",
+      "contact": "Contact",
+      "privacy": "Privacy",
+      "terms": "Terms",
+      "rights": "All rights reserved."
+    }
   }
 }

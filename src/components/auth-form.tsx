@@ -16,7 +16,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
 
   useEffect(() => {
     if (state && !state.error && !state.fieldErrors) {
-      router.push("/");
+      router.push("/dashboard");
       router.refresh();
     }
   }, [state, router]);

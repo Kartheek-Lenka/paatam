@@ -14,7 +14,7 @@ type NavItem = {
 };
 
 const primary: NavItem[] = [
-  { labelKey: "nav.home", href: "/", icon: "home" },
+  { labelKey: "nav.home", href: "/dashboard", icon: "home" },
 ];
 
 const preparation: NavItem[] = [

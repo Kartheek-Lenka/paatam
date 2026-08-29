@@ -4,7 +4,7 @@ import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import { AppShell } from "@/components/shell/app-shell";
-import { inter, notoTelugu } from "@/app/fonts";
+import { inter, manrope, notoTelugu } from "@/app/fonts";
 import "../globals.css";
 
 // The entire app is DB-driven and interactive; never pre-render at build time
@@ -27,8 +27,17 @@ export default async function LocaleLayout({
 
   return (
     <html lang={locale} suppressHydrationWarning>
+      <head>
+        {/* Apply the persisted theme before hydration so the toggle
+            visibly changes and dark mode never flashes. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var t=localStorage.getItem("paatam-theme");var d=t==="dark"||((!t||t==="system")&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",d)}catch(e){}`,
+          }}
+        />
+      </head>
       <body
-        className={`${inter.variable} ${notoTelugu.variable} font-sans antialiased`}
+        className={`${inter.variable} ${manrope.variable} ${notoTelugu.variable} font-sans antialiased`}
       >
         <NextIntlClientProvider>
           <AppShell>{children}</AppShell>

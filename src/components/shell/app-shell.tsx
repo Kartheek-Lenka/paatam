@@ -9,6 +9,8 @@ import { SidebarContent } from "@/components/shell/sidebar-content";
 import { GlobalSearch } from "@/components/shell/global-search";
 import { LanguageToggle } from "@/components/shell/language-toggle";
 import { ThemeToggle } from "@/components/shell/theme-toggle";
+import { MarketingNav } from "@/components/landing/marketing-nav";
+import { MarketingFooter } from "@/components/landing/marketing-footer";
 import { cn } from "@/lib/utils";
 import {
   IconMenu,
@@ -58,7 +60,7 @@ function DesktopSidebar({ collapsed }: { collapsed: boolean }) {
 }
 
 const bottomNav = [
-  { label: "nav.home", href: "/", icon: IconHome },
+  { label: "nav.home", href: "/dashboard", icon: IconHome },
   { label: "nav.learn", href: "/textbooks", icon: IconBook },
   { label: "nav.practice", href: "/practice", icon: IconTarget },
   { label: "nav.mocks", href: "/mocks", icon: IconClock },
@@ -135,6 +137,20 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const t = useTranslations();
+  const pathname = usePathname();
+
+  /* Public marketing shell for the landing page — no sidebar, no search. */
+  if (pathname === "/") {
+    return (
+      <ThemeProvider>
+        <div className="flex min-h-screen flex-col bg-background">
+          <MarketingNav />
+          <main className="flex-1">{children}</main>
+          <MarketingFooter />
+        </div>
+      </ThemeProvider>
+    );
+  }
 
   return (
     <ThemeProvider>

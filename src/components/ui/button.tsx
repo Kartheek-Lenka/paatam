@@ -13,13 +13,13 @@ type Size = "sm" | "md" | "lg" | "icon";
 
 const variants: Record<Variant, string> = {
   primary:
-    "bg-primary text-primary-foreground hover:bg-primary/90 border border-transparent",
+    "bg-primary text-primary-foreground hover:bg-primary/90 border border-transparent shadow-[var(--shadow-soft)]",
   secondary:
-    "bg-secondary text-secondary-foreground hover:bg-secondary/90 border border-transparent",
+    "bg-secondary text-secondary-foreground hover:bg-secondary/90 border border-transparent shadow-[var(--shadow-soft)]",
   accent:
-    "bg-accent text-accent-foreground hover:bg-accent/90 border border-transparent",
+    "bg-accent text-accent-foreground hover:bg-accent/90 border border-transparent shadow-[var(--shadow-soft)]",
   outline:
-    "bg-transparent text-foreground border border-border hover:bg-muted",
+    "bg-transparent text-foreground border border-border hover:bg-muted hover:border-foreground/15",
   ghost: "bg-transparent text-foreground hover:bg-muted border border-transparent",
   danger: "bg-error text-error-foreground hover:bg-error/90 border border-transparent",
   success: "bg-success text-success-foreground hover:bg-success/90 border border-transparent",
@@ -43,9 +43,10 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       <button
         ref={ref}
         className={cn(
-          "inline-flex items-center justify-center rounded-[var(--radius-btn)] font-medium transition-colors",
-          "focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50 disabled:pointer-events-none",
-          "min-w-[44px] min-h-[44px]",
+          "inline-flex items-center justify-center rounded-[var(--radius-btn)] font-medium transition-all duration-150",
+          "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+          "active:translate-y-px disabled:opacity-50 disabled:pointer-events-none",
+          "min-h-[44px]",
           variants[variant],
           sizes[size],
           className

@@ -1,6 +1,6 @@
 import { setRequestLocale, getTranslations } from "next-intl/server";
 import { AuthForm } from "@/components/auth-form";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { AuthLayout } from "@/components/auth/auth-layout";
 
 export default async function SignupPage({
   params,
@@ -11,15 +11,11 @@ export default async function SignupPage({
   setRequestLocale(locale);
   const t = await getTranslations();
   return (
-    <div className="mx-auto max-w-md py-10">
-      <Card>
-        <CardHeader>
-          <CardTitle>{t("auth.signupTitle")}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <AuthForm mode="signup" />
-        </CardContent>
-      </Card>
-    </div>
+    <AuthLayout
+      title={t("auth.signupTitle")}
+      subtitle={t("auth.signupSubtitle")}
+    >
+      <AuthForm mode="signup" />
+    </AuthLayout>
   );
 }
