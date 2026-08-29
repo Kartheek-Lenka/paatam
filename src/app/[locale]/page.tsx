@@ -1,5 +1,5 @@
 import { setRequestLocale } from "next-intl/server";
-import { redirect } from "next/navigation";
+import { redirect } from "@/i18n/navigation";
 import { getSession } from "@/lib/auth";
 import { LandingContent } from "@/components/landing/landing-content";
 
@@ -11,6 +11,6 @@ export default async function LandingPage({
   const { locale } = await params;
   setRequestLocale(locale);
   const session = await getSession();
-  if (session) redirect("/dashboard");
+  if (session) redirect({ href: "/dashboard", locale });
   return <LandingContent />;
 }

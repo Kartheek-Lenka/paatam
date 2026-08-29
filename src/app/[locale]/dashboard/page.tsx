@@ -1,5 +1,5 @@
 import { setRequestLocale, getTranslations } from "next-intl/server";
-import { redirect } from "next/navigation";
+import { redirect } from "@/i18n/navigation";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
@@ -27,8 +27,7 @@ export default async function HomePage({
   setRequestLocale(locale);
   const t = await getTranslations();
   const session = await getSession();
-  if (!session) redirect("/");
-  const [exam, exams, concepts] = await Promise.all([
+  if (!session) redirect({ href: "/auth/login", locale });  const [exam, exams, concepts] = await Promise.all([
     getPrimaryExam(),
     prisma.exam.findMany({ where: { isActive: true }, orderBy: { displayOrder: "asc" } }),
     prisma.concept.findMany({
