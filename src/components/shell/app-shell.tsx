@@ -140,13 +140,19 @@ export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
 
   /* Public marketing shell for the landing page — no sidebar, no search. */
-  if (pathname === "/") {
+  if (pathname === "/" || pathname.startsWith("/auth")) {
     return (
       <ThemeProvider>
         <div className="flex min-h-screen flex-col bg-background">
-          <MarketingNav />
-          <main className="flex-1">{children}</main>
-          <MarketingFooter />
+          {pathname === "/" ? (
+            <>
+              <MarketingNav />
+              <main className="flex-1">{children}</main>
+              <MarketingFooter />
+            </>
+          ) : (
+            <main className="flex-1">{children}</main>
+          )}
         </div>
       </ThemeProvider>
     );

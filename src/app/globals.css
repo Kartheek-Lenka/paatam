@@ -63,6 +63,31 @@
   --background: #0d1524;
   --foreground: #eef2fa;
   color-scheme: dark;
+
+  /* Remap every @theme color token so Tailwind utilities (bg-surface,
+     text-foreground, border-border, bg-muted, ...) pick up dark values. */
+  --color-background: #0d1524;
+  --color-foreground: #eaf0fb;
+  --color-surface: #131c2e;
+  --color-muted: #1b2540;
+  --color-muted-foreground: #9aa6bd;
+  --color-border: #26324d;
+
+  --color-primary: #0b1f3a;
+  --color-primary-foreground: #eef2fa;
+  --color-secondary: #3a5cc0;
+  --color-secondary-foreground: #ffffff;
+  --color-accent: #f5b14e;
+  --color-accent-foreground: #10233f;
+
+  --color-success: #34a97c;
+  --color-success-foreground: #ffffff;
+  --color-warning: #c9a44a;
+  --color-warning-foreground: #10233f;
+  --color-error: #e06a6a;
+  --color-error-foreground: #ffffff;
+  --color-teal: #2bb3ae;
+  --color-ring: #5b7bdd;
 }
 
 body {
