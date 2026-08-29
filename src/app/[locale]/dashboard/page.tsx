@@ -2,7 +2,7 @@ import { setRequestLocale, getTranslations } from "next-intl/server";
 import { redirect } from "@/i18n/navigation";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
-import { getSession } from "@/lib/auth";
+import { requireUser } from "@/lib/auth";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { Badge } from "@/components/ui/badge";
@@ -26,8 +26,9 @@ export default async function HomePage({
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations();
-  const session = await getSession();
-  if (!session) redirect({ href: "/auth/login", locale });  const [exam, exams, concepts] = await Promise.all([
+  const session = await requireUser();
+  if (!session) redirect({ href: "/auth/login", locale });
+  const [exam, exams, concepts] = await Promise.all([
     getPrimaryExam(),
     prisma.exam.findMany({ where: { isActive: true }, orderBy: { displayOrder: "asc" } }),
     prisma.concept.findMany({
