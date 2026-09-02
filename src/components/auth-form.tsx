@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
+import { useActionState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -13,8 +13,15 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
   const router = useRouter();
   const action = mode === "signup" ? signupAction : loginAction;
   const [state, formAction, pending] = useActionState(action, {});
+  const isFirstRender = useRef(true);
 
   useEffect(() => {
+    /* The initial state is {} which looks like a successful result, so we
+       skip the first render and only navigate after a real submit. */
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      return;
+    }
     if (state && !state.error && !state.fieldErrors) {
       router.push("/dashboard");
       router.refresh();

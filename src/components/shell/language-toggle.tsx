@@ -5,7 +5,13 @@ import { usePathname, useRouter } from "@/i18n/navigation";
 import { IconGlobe } from "@/components/icons";
 import { cn } from "@/lib/utils";
 
-export function LanguageToggle({ className }: { className?: string }) {
+export function LanguageToggle({
+  className,
+  iconOnly = false,
+}: {
+  className?: string;
+  iconOnly?: boolean;
+}) {
   const params = useParams<{ locale?: string }>();
   const pathname = usePathname();
   const router = useRouter();
@@ -19,12 +25,14 @@ export function LanguageToggle({ className }: { className?: string }) {
       }
       className={cn(
         "inline-flex h-10 items-center gap-1.5 rounded-[var(--radius-btn)] px-2.5 text-sm font-medium text-foreground/80 hover:bg-muted",
+        iconOnly && "px-0 justify-center w-10",
         className
       )}
       aria-label={`Switch language to ${next === "te" ? "తెలుగు" : "English"}`}
+      title={current === "en" ? "తెలుగు" : "English"}
     >
       <IconGlobe className="h-4 w-4" />
-      {current === "en" ? "EN · తెలుగు" : "తెలుగు · EN"}
+      {!iconOnly && (current === "en" ? "EN · తెలుగు" : "తెలుగు · EN")}
     </button>
   );
 }

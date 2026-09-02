@@ -15,12 +15,26 @@ import { cn } from "@/lib/utils";
 import {
   IconMenu,
   IconHome,
-  IconBook,
-  IconTarget,
-  IconClock,
+  IconLayers,
+  IconPractice,
+  IconTimer,
   IconUser,
   IconX,
+  IconBell,
 } from "@/components/icons";
+
+/** Routes rendered inside the public marketing shell (no sidebar). */
+function isPublicRoute(pathname: string) {
+  if (pathname === "/" || pathname.startsWith("/auth")) return true;
+  const publicRoots = [
+    "/exams",
+    "/materials",
+    "/mocks",
+    "/previous-papers",
+    "/current-affairs",
+  ];
+  return publicRoots.some((r) => pathname === r || pathname.startsWith(`${r}/`));
+}
 
 function Brand({ collapsed }: { collapsed: boolean }) {
   return (
@@ -30,17 +44,21 @@ function Brand({ collapsed }: { collapsed: boolean }) {
         collapsed && "justify-center px-0"
       )}
     >
-      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] bg-primary text-sm font-bold text-primary-foreground">
-        పా
-      </div>
-      {!collapsed && (
-        <div className="leading-tight">
-          <div className="text-base font-bold tracking-tight text-foreground">
-            PAATAM
-          </div>
-          <div className="text-[0.62rem] text-muted-foreground">Learn. Practice. Master.</div>
+      <Link href="/dashboard" className="flex items-center gap-2.5" aria-label="PAATAM">
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-gradient-to-br from-brand to-brand-active text-sm font-extrabold text-white shadow-sm">
+          పా
         </div>
-      )}
+        {!collapsed && (
+          <div className="leading-tight">
+            <div className="font-display text-[0.95rem] font-extrabold tracking-tight text-foreground">
+              PAATAM
+            </div>
+            <div className="text-[0.6rem] font-medium text-foreground-muted">
+              Learn. Practice. Master.
+            </div>
+          </div>
+        )}
+      </Link>
     </div>
   );
 }
@@ -49,34 +67,43 @@ function DesktopSidebar({ collapsed }: { collapsed: boolean }) {
   return (
     <aside
       className={cn(
-        "sticky top-0 hidden h-screen shrink-0 flex-col border-r border-border bg-surface transition-[width] lg:flex",
-        collapsed ? "w-[72px]" : "w-[248px]"
+        "sticky top-0 hidden h-screen shrink-0 flex-col border-r border-border bg-surface transition-[width] duration-200 lg:flex",
+        collapsed ? "w-16" : "w-[15.5rem]"
       )}
     >
       <Brand collapsed={collapsed} />
+      <div className="px-3 pt-3">
+        <button
+          onClick={() => undefined}
+          className="hidden"
+          aria-hidden
+          tabIndex={-1}
+        />
+        <GlobalSearch compact />
+      </div>
       <SidebarContent collapsed={collapsed} />
     </aside>
   );
 }
 
 const bottomNav = [
-  { label: "nav.home", href: "/dashboard", icon: IconHome },
-  { label: "nav.learn", href: "/textbooks", icon: IconBook },
-  { label: "nav.practice", href: "/practice", icon: IconTarget },
-  { label: "nav.mocks", href: "/mocks", icon: IconClock },
-  { label: "nav.profile", href: "/profile", icon: IconUser },
+  { label: "side.overview", href: "/dashboard", icon: IconHome },
+  { label: "side.exams", href: "/exams", icon: IconLayers },
+  { label: "side.practice", href: "/practice", icon: IconPractice },
+  { label: "side.mocks", href: "/mocks", icon: IconTimer },
+  { label: "side.profile", href: "/profile", icon: IconUser },
 ];
 
 function MobileBottomNav() {
   const t = useTranslations();
   const pathname = usePathname();
   return (
-    <nav className="sticky bottom-0 z-40 flex h-16 items-stretch border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden">
+    <nav className="sticky bottom-0 z-40 flex h-[4.25rem] items-stretch border-t border-border bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
       {bottomNav.map((item) => {
         const href = item.href.split("?")[0];
         const active =
           pathname === href ||
-          (href !== "/" && pathname.startsWith(href.split("/")[1] === "exams" ? href : href));
+          (href !== "/" && pathname.startsWith(href));
         const Icon = item.icon;
         return (
           <Link
@@ -84,12 +111,12 @@ function MobileBottomNav() {
             href={item.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "flex flex-1 flex-col items-center justify-center gap-1 text-xs text-muted-foreground",
-              active && "text-primary"
+              "flex flex-1 flex-col items-center justify-center gap-0.5 text-[0.68rem] font-semibold text-foreground-muted",
+              active && "text-brand-active"
             )}
           >
-            <Icon className="h-5 w-5" />
-            <span className="text-[0.7rem]">{t(item.label)}</span>
+            <Icon className={cn("h-5 w-5", active && "stroke-[2.2]")} />
+            <span>{t(item.label)}</span>
           </Link>
         );
       })}
@@ -98,11 +125,12 @@ function MobileBottomNav() {
 }
 
 function Drawer({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const t = useTranslations();
   return (
     <>
       <div
         className={cn(
-          "fixed inset-0 z-40 bg-black/40 transition-opacity lg:hidden",
+          "fixed inset-0 z-40 bg-slate-900/50 transition-opacity lg:hidden",
           open ? "opacity-100" : "pointer-events-none opacity-0"
         )}
         onClick={onClose}
@@ -110,7 +138,7 @@ function Drawer({ open, onClose }: { open: boolean; onClose: () => void }) {
       />
       <div
         className={cn(
-          "fixed inset-y-0 left-0 z-50 flex w-[272px] flex-col bg-surface transition-transform lg:hidden",
+          "fixed inset-y-0 left-0 z-50 flex w-[17rem] flex-col bg-surface transition-transform duration-200 lg:hidden",
           open ? "translate-x-0" : "-translate-x-full"
         )}
         role="dialog"
@@ -121,8 +149,8 @@ function Drawer({ open, onClose }: { open: boolean; onClose: () => void }) {
           <Brand collapsed={false} />
           <button
             onClick={onClose}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-[var(--radius-btn)] hover:bg-muted"
-            aria-label="Close menu"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-[var(--radius-btn)] hover:bg-surface-muted"
+            aria-label={t("common.close")}
           >
             <IconX className="h-5 w-5" />
           </button>
@@ -133,26 +161,100 @@ function Drawer({ open, onClose }: { open: boolean; onClose: () => void }) {
   );
 }
 
-export function AppShell({ children }: { children: ReactNode }) {
+function Header({
+  onMenu,
+  onCollapse,
+  collapsed,
+  profileName,
+}: {
+  onMenu: () => void;
+  onCollapse: () => void;
+  collapsed: boolean;
+  profileName?: string | null;
+}) {
+  const t = useTranslations();
+  return (
+    <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-border bg-background/90 px-4 backdrop-blur-sm">
+      <button
+        onClick={onMenu}
+        className="inline-flex h-10 w-10 items-center justify-center rounded-[var(--radius-btn)] text-foreground/80 hover:bg-surface-muted lg:hidden"
+        aria-label="Open menu"
+      >
+        <IconMenu className="h-5 w-5" />
+      </button>
+
+      <button
+        onClick={onCollapse}
+        className={cn(
+          "hidden h-10 w-10 items-center justify-center rounded-[var(--radius-btn)] text-foreground/80 hover:bg-surface-muted lg:inline-flex",
+          collapsed && "rotate-180"
+        )}
+        aria-label="Collapse sidebar"
+      >
+        <IconMenu className="h-5 w-5" />
+      </button>
+
+      <div className="hidden min-w-0 md:block md:max-w-sm">
+        <GlobalSearch />
+      </div>
+
+      <div className="ml-auto flex items-center gap-1">
+        <div className="md:hidden">
+          <GlobalSearch compact />
+        </div>
+        <button
+          className="relative inline-flex h-10 w-10 items-center justify-center rounded-full text-foreground/80 hover:bg-surface-muted"
+          aria-label={t("common.notifications")}
+        >
+          <IconBell className="h-[1.15rem] w-[1.15rem]" />
+          <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-error" />
+        </button>
+        <LanguageToggle iconOnly />
+        <ThemeToggle />
+        <Link
+          href="/profile"
+          className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-brand to-info text-xs font-bold text-white"
+          aria-label={t("side.profile")}
+        >
+          {profileName ? (
+            profileName
+              .trim()
+              .split(/\s+/)
+              .slice(0, 2)
+              .map((w) => w[0]?.toUpperCase())
+              .join("")
+          ) : (
+            <IconUser className="h-4 w-4" strokeWidth={2.2} />
+          )}
+        </Link>
+      </div>
+    </header>
+  );
+}
+
+export function AppShell({
+  children,
+  isAuthenticated = false,
+  profileName,
+}: {
+  children: ReactNode;
+  isAuthenticated?: boolean;
+  profileName?: string | null;
+}) {
   const [collapsed, setCollapsed] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const t = useTranslations();
   const pathname = usePathname();
 
-  /* Public marketing shell for the landing page — no sidebar, no search. */
-  if (pathname === "/" || pathname.startsWith("/auth")) {
+  /* Public marketing shell for the website + auth flows. */
+  if (isPublicRoute(pathname)) {
     return (
       <ThemeProvider>
         <div className="flex min-h-screen flex-col bg-background">
-          {pathname === "/" ? (
-            <>
-              <MarketingNav />
-              <main className="flex-1">{children}</main>
-              <MarketingFooter />
-            </>
-          ) : (
-            <main className="flex-1">{children}</main>
-          )}
+          {pathname === "/" || pathname.startsWith("/auth") ? (
+            <MarketingNav signedIn={isAuthenticated} />
+          ) : null}
+          <main className="flex-1">{children}</main>
+          {pathname === "/" || pathname.startsWith("/auth") ? <MarketingFooter /> : null}
         </div>
       </ThemeProvider>
     );
@@ -165,44 +267,14 @@ export function AppShell({ children }: { children: ReactNode }) {
         <Drawer open={drawerOpen} onClose={() => setDrawerOpen(false)} />
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-border bg-background/90 px-4 backdrop-blur-sm">
-            <button
-              onClick={() => setDrawerOpen(true)}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-[var(--radius-btn)] hover:bg-muted lg:hidden"
-              aria-label="Open menu"
-            >
-              <IconMenu className="h-5 w-5" />
-            </button>
+          <Header
+            onMenu={() => setDrawerOpen(true)}
+            onCollapse={() => setCollapsed((c) => !c)}
+            collapsed={collapsed}
+            profileName={profileName}
+          />
 
-            <button
-              onClick={() => setCollapsed((c) => !c)}
-              className="hidden h-10 w-10 items-center justify-center rounded-[var(--radius-btn)] hover:bg-muted lg:inline-flex"
-              aria-label="Collapse sidebar"
-            >
-              <IconMenu className="h-5 w-5" />
-            </button>
-
-            <div className="hidden min-w-0 md:block md:max-w-xs lg:max-w-sm">
-              <GlobalSearch />
-            </div>
-
-            <div className="ml-auto flex items-center gap-1">
-              <div className="md:hidden">
-                <GlobalSearch />
-              </div>
-              <LanguageToggle />
-              <ThemeToggle />
-              <Link
-                href="/profile"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-muted text-foreground/80 hover:bg-muted/70"
-                aria-label={t("nav.profile")}
-              >
-                <IconUser className="h-4 w-4" />
-              </Link>
-            </div>
-          </header>
-
-          <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
+          <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
             {children}
           </main>
 

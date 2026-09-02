@@ -10,62 +10,49 @@ type NavItem = {
   labelKey: string;
   href: string;
   icon: IconName;
-  children?: { labelKey: string; href: string }[];
 };
 
-const primary: NavItem[] = [
-  { labelKey: "nav.home", href: "/dashboard", icon: "home" },
+const main: NavItem[] = [
+  { labelKey: "side.overview", href: "/dashboard", icon: "dashboard" },
+  { labelKey: "side.myPreparation", href: "/my-preparation", icon: "gauge" },
+  { labelKey: "side.exams", href: "/exams", icon: "layers" },
+  { labelKey: "side.materials", href: "/materials", icon: "material" },
+  { labelKey: "side.mocks", href: "/mocks", icon: "timer" },
+  { labelKey: "side.papers", href: "/previous-papers", icon: "papers" },
+  { labelKey: "side.practice", href: "/practice", icon: "practice" },
+  { labelKey: "side.currentAffairs", href: "/current-affairs", icon: "newspaper" },
 ];
 
-const preparation: NavItem[] = [
-  { labelKey: "nav.myExams", href: "/my-exams", icon: "target" },
-  { labelKey: "nav.studyPlan", href: "/study-plan", icon: "calendar" },
-  { labelKey: "nav.revision", href: "/revision", icon: "refresh" },
-  { labelKey: "nav.bookmarks", href: "/bookmarks", icon: "bookmark" },
-  { labelKey: "nav.mistakes", href: "/mistakes", icon: "pencil" },
+const personal: NavItem[] = [
+  { labelKey: "side.bookmarks", href: "/bookmarks", icon: "bookmark" },
+  { labelKey: "side.studyPlan", href: "/study-plan", icon: "calendar" },
 ];
 
-const exams: NavItem[] = [
-  { labelKey: "nav.centralExams", href: "/exams?scope=central", icon: "layers" },
-  { labelKey: "nav.andhraPradesh", href: "/exams?scope=andhra-pradesh", icon: "book" },
-  { labelKey: "nav.telangana", href: "/exams?scope=telangana", icon: "book" },
-  { labelKey: "nav.otherStates", href: "/exams?scope=other", icon: "book" },
+const insights: NavItem[] = [
+  { labelKey: "side.progress", href: "/progress", icon: "target" },
+  { labelKey: "side.analytics", href: "/analytics", icon: "analytics" },
 ];
 
-const learn: NavItem[] = [
-  { labelKey: "nav.textbooks", href: "/textbooks", icon: "book" },
-  { labelKey: "nav.currentAffairs", href: "/current-affairs", icon: "trend" },
+const system: NavItem[] = [
+  { labelKey: "side.settings", href: "/settings", icon: "settings" },
 ];
 
-const practice: NavItem[] = [
-  { labelKey: "nav.previousPapers", href: "/previous-papers", icon: "clock" },
-  { labelKey: "nav.topicTests", href: "/mocks?type=topic", icon: "target" },
-  { labelKey: "nav.subjectTests", href: "/mocks?type=subject", icon: "target" },
-  { labelKey: "nav.mockTests", href: "/mocks", icon: "clock" },
-];
-
-const analyze: NavItem[] = [
-  { labelKey: "nav.performance", href: "/analytics", icon: "trend" },
-  { labelKey: "nav.weakAreas", href: "/analytics?view=weak", icon: "flag" },
-  { labelKey: "nav.progress", href: "/progress", icon: "target" },
-];
-
-const resources: NavItem[] = [
-  { labelKey: "nav.textbooks", href: "/textbooks", icon: "book" },
-  { labelKey: "nav.governmentSources", href: "/sources", icon: "shield" },
-];
-
-type Section = { titleKey: string; items: NavItem[] };
+type Section = { titleKey: string | null; items: NavItem[] };
 
 const sections: Section[] = [
-  { titleKey: "", items: primary },
-  { titleKey: "nav.myPreparation", items: preparation },
-  { titleKey: "nav.exams", items: exams },
-  { titleKey: "nav.learn", items: learn },
-  { titleKey: "nav.practice", items: practice },
-  { titleKey: "nav.analyze", items: analyze },
-  { titleKey: "nav.resources", items: resources },
+  { titleKey: null, items: main },
+  { titleKey: "side.personal", items: personal },
+  { titleKey: "side.insights", items: insights },
+  { titleKey: "side.system", items: system },
 ];
+
+function isActive(href: string, pathname: string) {
+  const target = href.split("?")[0];
+  if (target === "/dashboard") return pathname === "/dashboard";
+  if (pathname === target) return true;
+  if (target !== "/" && pathname.startsWith(target)) return true;
+  return false;
+}
 
 function NavGroup({
   section,
@@ -76,63 +63,46 @@ function NavGroup({
   t: (key: string) => string;
   collapsed: boolean;
 }) {
+  const pathname = usePathname();
   return (
     <div className="space-y-0.5">
       {section.titleKey && (
         <p
           className={cn(
-            "px-3 pt-4 pb-1 text-[0.7rem] font-semibold uppercase tracking-wide text-muted-foreground",
+            "px-3 pb-1.5 pt-4 text-[0.66rem] font-bold uppercase tracking-[0.12em] text-foreground-muted",
             collapsed && "sr-only"
           )}
         >
           {t(section.titleKey)}
         </p>
       )}
-      {section.items.map((item) => (
-        <NavLink key={item.href} item={item} t={t} collapsed={collapsed} />
-      ))}
+      {section.items.map((item) => {
+        const active = isActive(item.href, pathname);
+        const Icon = icons[item.icon];
+        return (
+          <Link
+            key={item.href}
+            href={item.href}
+            title={collapsed ? t(item.labelKey) : undefined}
+            className={cn(
+              "flex items-center gap-3 rounded-[var(--radius-btn)] px-3 py-2 text-[0.85rem] font-semibold text-foreground-secondary transition-colors",
+              "hover:bg-surface-muted hover:text-foreground",
+              active &&
+                "bg-brand-soft text-brand-active hover:bg-brand-soft hover:text-brand-active",
+              collapsed && "justify-center px-0"
+            )}
+            aria-current={active ? "page" : undefined}
+          >
+            <Icon className="h-[1.05rem] w-[1.05rem] shrink-0" strokeWidth={active ? 2.2 : 1.8} />
+            {!collapsed && <span className="truncate">{t(item.labelKey)}</span>}
+          </Link>
+        );
+      })}
     </div>
   );
 }
 
-function NavLink({
-  item,
-  t,
-  collapsed,
-}: {
-  item: NavItem;
-  t: (key: string) => string;
-  collapsed: boolean;
-}) {
-  const pathname = usePathname();
-  const href = item.href.split("?")[0];
-  const active =
-    pathname === href ||
-    (href !== "/" && pathname.startsWith(href.split("/")[1] === "exams" ? "/exams" : href));
-
-  const Icon = icons[item.icon];
-  return (
-    <Link
-      href={item.href}
-      title={collapsed ? t(item.labelKey) : undefined}
-      className={cn(
-        "flex items-center gap-3 rounded-[var(--radius-btn)] px-3 py-2 text-sm text-foreground/80 transition-colors hover:bg-muted",
-        active && "bg-muted font-medium text-foreground",
-        collapsed && "justify-center px-0"
-      )}
-      aria-current={active ? "page" : undefined}
-    >
-      <Icon className="h-[1.15rem] w-[1.15rem] shrink-0" />
-      {!collapsed && <span className="truncate">{t(item.labelKey)}</span>}
-    </Link>
-  );
-}
-
-export function SidebarContent({
-  collapsed,
-}: {
-  collapsed: boolean;
-}) {
+export function SidebarContent({ collapsed }: { collapsed: boolean }) {
   const t = useTranslations();
   return (
     <nav className="flex-1 overflow-y-auto px-3 py-4 no-scrollbar">

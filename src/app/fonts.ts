@@ -1,16 +1,12 @@
-import { Inter, Manrope, Noto_Sans_Telugu } from "next/font/google";
+import { Plus_Jakarta_Sans, Noto_Sans_Telugu } from "next/font/google";
 
-export const inter = Inter({
+const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  variable: "--font-inter",
+  variable: "--font-jakarta",
   display: "swap",
 });
 
-export const manrope = Manrope({
-  subsets: ["latin"],
-  variable: "--font-manrope",
-  display: "swap",
-});
+export const plusJakartaSans = jakarta;
 
 export const notoTelugu = Noto_Sans_Telugu({
   subsets: ["telugu"],

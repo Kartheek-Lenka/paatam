@@ -4,7 +4,8 @@ import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import { AppShell } from "@/components/shell/app-shell";
-import { inter, manrope, notoTelugu } from "@/app/fonts";
+import { getSession } from "@/lib/auth";
+import { plusJakartaSans, notoTelugu } from "@/app/fonts";
 import "../globals.css";
 
 // The entire app is DB-driven and interactive; never pre-render at build time
@@ -25,6 +26,8 @@ export default async function LocaleLayout({
   }
   setRequestLocale(locale);
 
+  const session = await getSession();
+
   return (
     <html lang={locale} suppressHydrationWarning>
       <head>
@@ -37,10 +40,12 @@ export default async function LocaleLayout({
         />
       </head>
       <body
-        className={`${inter.variable} ${manrope.variable} ${notoTelugu.variable} font-sans antialiased`}
+        className={`${plusJakartaSans.variable} ${notoTelugu.variable} font-sans antialiased`}
       >
         <NextIntlClientProvider>
-          <AppShell>{children}</AppShell>
+          <AppShell isAuthenticated={Boolean(session)} profileName={session?.name ?? null}>
+            {children}
+          </AppShell>
         </NextIntlClientProvider>
       </body>
     </html>

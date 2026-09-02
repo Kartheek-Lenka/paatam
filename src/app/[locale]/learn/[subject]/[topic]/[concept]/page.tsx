@@ -3,32 +3,41 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getConceptBySlug, getRelatedTextbook } from "@/lib/queries/concepts";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { SourceBadge } from "@/components/source-badge";
-import { IconArrowRight, IconBook, IconLink, IconFlag } from "@/components/icons";
+import { IconArrowRight, IconBook, IconLink, IconFlag, IconTarget, IconRefresh, IconGauge } from "@/components/icons";
 import { PracticeQuestions } from "@/components/practice-questions";
+import { cn } from "@/lib/utils";
 
-function Section({ title, body }: { title: string; body?: string | null }) {
+function ReaderSection({
+  n,
+  title,
+  body,
+  tone = "tint-indigo",
+}: {
+  n: number;
+  title: string;
+  body?: string | null;
+  tone?: string;
+}) {
   return (
-    <SectionRow title={title}>
-      <p className="whitespace-pre-line text-[1.02rem] leading-[1.8] text-foreground/90">
-        {body || "—"}
-      </p>
-    </SectionRow>
-  );
-}
-
-function SectionRow({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-base">{title}</CardTitle>
-      </CardHeader>
-      <CardContent>{children}</CardContent>
-    </Card>
+    <section className="surface p-6">
+      <div className="mb-3 flex items-center gap-3">
+        <span className={cn("flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-xs font-bold", tone)}>
+          {n}
+        </span>
+        <h2 className="font-display text-lg font-extrabold text-foreground">{title}</h2>
+      </div>
+      {body ? (
+        <p className="whitespace-pre-line text-[1.02rem] leading-[1.85] text-foreground/90">
+          {body}
+        </p>
+      ) : (
+        <p className="text-sm font-medium text-foreground-muted">—</p>
+      )}
+    </section>
   );
 }
 
@@ -49,43 +58,64 @@ export default async function ConceptPage({
   const linkedRelations = concept.relations.map((r) => r.toConcept);
   const incoming = concept.relatedFrom.map((r) => r.fromConcept);
 
+  const actions = [
+    { label: t("learn.practiceConcept"), href: `/practice?concept=${concept.slug}`, icon: IconTarget, primary: true },
+    { label: t("learn.conceptTest"), href: `/practice?concept=${concept.slug}`, icon: IconGauge, primary: false },
+    { label: t("learn.reviseConcept"), href: `/practice?mode=revision&concept=${concept.slug}`, icon: IconRefresh, primary: false },
+  ];
+
   return (
-    <div className="mx-auto max-w-[52rem] space-y-5">
+    <div className="mx-auto max-w-[44rem] space-y-8">
       <Breadcrumbs
         items={[
-          { label: t("exams.title"), href: "/exams" },
-          { label: L(concept.topic?.name, concept.topic?.nameTe), href: "/syllabus/appsc-group-2" },
+          { label: t("materials.breadcrumb"), href: "/materials" },
+          { label: L(concept.topic?.name, concept.topic?.nameTe), href: `/materials?subject=${concept.subject?.slug ?? ""}` },
           { label: L(concept.name, concept.nameTe) },
         ]}
       />
 
-      <div className="space-y-2">
+      {/* Reader header */}
+      <header>
         <div className="flex flex-wrap items-center gap-2">
-          <Badge tone="primary">{L(concept.subject?.name, concept.subject?.nameTe)}</Badge>
+          <Badge tone="tint-indigo">{L(concept.subject?.name, concept.subject?.nameTe)}</Badge>
           <Badge tone="neutral">{L(concept.topic?.name, concept.topic?.nameTe)}</Badge>
-          <Badge tone="neutral">{L(concept.subtopic?.name)}</Badge>
+          {concept.subtopic && <Badge tone="neutral">{L(concept.subtopic.name)}</Badge>}
         </div>
-        <h1 className="text-2xl font-bold tracking-tight text-foreground">
+        <h1 className="mt-3 font-display text-3xl font-extrabold leading-tight tracking-tight text-foreground sm:text-4xl">
           {L(concept.name, concept.nameTe)}
         </h1>
-        <p className="measure text-lg text-muted-foreground">
-          {L(concept.oneLiner, concept.oneLinerTe)}
-        </p>
-        <SourceBadge meta={{ label: "Verified Source", verifiedAt: concept.updatedAt, official: true }} />
+        {concept.oneLiner && (
+          <p className="mt-2 text-lg font-medium leading-relaxed text-foreground-secondary">
+            {L(concept.oneLiner, concept.oneLinerTe)}
+          </p>
+        )}
+        <div className="mt-4">
+          <SourceBadge meta={{ label: "Verified Source", verifiedAt: concept.updatedAt, official: true }} />
+        </div>
+      </header>
+
+      {/* Topic progress dots */}
+      <div className="flex items-center gap-1.5">
+        {[1, 2, 3, 4, 5, 6].map((i) => (
+          <span key={i} className="h-1.5 rounded-full bg-surface-muted" style={{ width: "1rem" }} />
+        ))}
       </div>
 
-      <Section title={t("learn.whyItMatters")} body={L(concept.whyItMatters, concept.whyItMattersTe)} />
-      <Section title={t("learn.coreConcept")} body={L(concept.coreContent, concept.coreContentTe)} />
-      <Section title={t("learn.importantFacts")} body={L(concept.importantFacts, concept.importantFactsTe)} />
-      <Section title={t("learn.example")} body={L(concept.example, concept.exampleTe)} />
-      <Section title={t("learn.commonConfusion")} body={L(concept.commonConfusion, concept.commonConfusionTe)} />
-      <Section title={t("learn.memoryHook")} body={L(concept.memoryHook, concept.memoryHookTe)} />
+      <div className="space-y-5">
+        <ReaderSection n={1} title={t("learn.whyItMatters")} body={L(concept.whyItMatters, concept.whyItMattersTe)} />
+        <ReaderSection n={2} title={t("learn.coreConcept")} body={L(concept.coreContent, concept.coreContentTe)} />
+        <ReaderSection n={3} title={t("learn.importantFacts")} body={L(concept.importantFacts, concept.importantFactsTe)} tone="tint-sky" />
+        <ReaderSection n={4} title={t("learn.example")} body={L(concept.example, concept.exampleTe)} tone="tint-mint" />
+        <ReaderSection n={5} title={t("learn.commonConfusion")} body={L(concept.commonConfusion, concept.commonConfusionTe)} tone="tint-amber" />
+        <ReaderSection n={6} title={t("learn.memoryHook")} body={L(concept.memoryHook, concept.memoryHookTe)} tone="tint-rose" />
+      </div>
 
       <TextbookSection />
 
       {(linkedRelations.length > 0 || incoming.length > 0) && (
-        <SectionRow title={t("learn.connections")}>
-          <div className="flex flex-wrap gap-2">
+        <section className="surface p-6">
+          <h2 className="font-display text-lg font-extrabold text-foreground">{t("learn.connections")}</h2>
+          <div className="mt-4 flex flex-wrap gap-2">
             {[...linkedRelations, ...incoming].map((c) => (
               <Link key={c.slug} href={`/learn/${subject}/${topic}/${c.slug}`}>
                 <Button size="sm" variant="outline">
@@ -94,40 +124,50 @@ export default async function ConceptPage({
               </Link>
             ))}
           </div>
-        </SectionRow>
+        </section>
       )}
 
-      <SectionRow title={t("learn.relatedPyqs")}>
-        <EmptyState
-          title={t("common.notAvailable")}
-          body="Previous year questions are published only after verification from official sources."
-          icon={<IconFlag className="h-5 w-5" />}
-        />
-      </SectionRow>
+      <section className="surface p-6">
+        <h2 className="font-display text-lg font-extrabold text-foreground">{t("learn.relatedPyqs")}</h2>
+        <div className="mt-4">
+          <EmptyState
+            title={t("common.notAvailable")}
+            body="Previous year questions are published only after verification from official sources."
+            icon={<IconFlag className="h-5 w-5" />}
+          />
+        </div>
+      </section>
 
-      <Card className="border-primary/20 bg-primary/[0.03]">
-        <CardHeader>
-          <CardTitle>{t("learn.practice")}</CardTitle>
-        </CardHeader>
-        <CardContent>
+      {/* Practice */}
+      <section className="rounded-[var(--radius-card)] border border-brand/20 bg-brand-soft/30 p-6">
+        <h2 className="font-display text-lg font-extrabold text-foreground">{t("learn.practice")}</h2>
+        <div className="mt-4">
           {concept.questions.length > 0 ? (
             <PracticeQuestions questions={concept.questions} locale={locale} />
           ) : (
             <EmptyState title={t("practice.noQuestions")} />
           )}
-        </CardContent>
-      </Card>
+        </div>
+      </section>
 
-      <div className="flex flex-wrap gap-2">
-        <Link href={`/practice?concept=${concept.slug}`}>
-          <Button size="sm">{t("learn.practiceConcept")}</Button>
-        </Link>
-        <Link href={`/mocks/fundamental-rights-concept-test`}>
-          <Button size="sm" variant="outline">{t("learn.conceptTest")}</Button>
-        </Link>
-        <Link href={`/practice?mode=revision&concept=${concept.slug}`}>
-          <Button size="sm" variant="outline">{t("learn.reviseConcept")}</Button>
-        </Link>
+      {/* Action bar */}
+      <div className="flex flex-wrap items-center gap-4 border-t border-border pt-6">
+        {actions.map((a) => {
+          const Icon = a.icon;
+          return (
+            <Link key={a.label} href={a.href}>
+              <Button size="sm" variant={a.primary ? "primary" : "outline"}>
+                <Icon className="h-4 w-4" />
+                {a.label}
+                <IconArrowRight className="h-3.5 w-3.5 opacity-60" />
+              </Button>
+            </Link>
+          );
+        })}
+        <div className="ml-auto flex items-center gap-2 text-xs font-semibold text-foreground-muted">
+          <IconBook className="h-4 w-4 text-brand" />
+          {t("materials.breadcrumb")}
+        </div>
       </div>
     </div>
   );
@@ -138,28 +178,29 @@ async function TextbookSection() {
   const book = await getRelatedTextbook("polity");
   if (!book) return null;
   return (
-    <SectionRow title={t("learn.textbookReference")}>
-      <div className="flex items-start gap-3">
-        <div className="mt-0.5 h-5 w-5 shrink-0">
-          <IconBook className="h-5 w-5 text-primary" />
-        </div>
-        <div className="min-w-0">
-          <div className="font-medium text-foreground">{book.title}</div>
-          {book.chapters.length > 0 && (
-            <div className="mt-1 text-sm text-muted-foreground">
-              {book.chapters.map((ch) => ch.title).join(" · ")}
-            </div>
-          )}
-          {book.readerUrl ? (
-            <a href={book.readerUrl} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline">
-              {t("common.viewOfficialSource")}
-              <IconLink className="h-3.5 w-3.5" />
-            </a>
-          ) : (
-            <p className="mt-1 text-xs text-muted-foreground">{t("common.notAvailable")}</p>
-          )}
-        </div>
+    <section className="surface flex items-start gap-4 p-6">
+      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[11px] tint-sky">
+        <IconBook className="h-5 w-5 text-info-foreground" />
       </div>
-    </SectionRow>
+      <div className="min-w-0 flex-1">
+        <h2 className="font-display text-base font-bold text-foreground">{t("learn.textbookReference")}</h2>
+        <div className="mt-1 font-medium text-foreground">{book.title}</div>
+        {book.chapters.length > 0 && (
+          <div className="mt-1 flex flex-wrap gap-2 text-xs font-semibold text-foreground-muted">
+            {book.chapters.map((ch) => (
+              <span key={ch.id} className="rounded-full bg-surface-muted px-2.5 py-1">{ch.title}</span>
+            ))}
+          </div>
+        )}
+        {book.readerUrl ? (
+          <a href={book.readerUrl} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-1 text-sm font-bold text-brand hover:underline">
+            {t("common.viewOfficialSource")}
+            <IconLink className="h-3.5 w-3.5" />
+          </a>
+        ) : (
+          <p className="mt-1 text-xs font-medium text-foreground-muted">{t("common.notAvailable")}</p>
+        )}
+      </div>
+    </section>
   );
 }

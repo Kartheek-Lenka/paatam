@@ -5,89 +5,163 @@
 /* ===========================================================================
    PAATAM design tokens
    Learn. Practice. Master.
-   Premium, editorial, calm, trustworthy.
+   Light-first, premium, academic, motivating.
    =========================================================================== */
 
 @theme {
   /* Typography */
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-manrope), var(--font-inter), ui-sans-serif, sans-serif;
-  --font-telugu: var(--font-noto-telugu), var(--font-inter), sans-serif;
+  --font-sans: var(--font-jakarta), var(--font-noto-telugu), ui-sans-serif, system-ui,
+    sans-serif;
+  --font-display: var(--font-jakarta), var(--font-noto-telugu), ui-sans-serif, sans-serif;
+  --font-telugu: var(--font-noto-telugu), var(--font-jakarta), sans-serif;
 
-  /* Semantic colors — light */
-  --color-background: #f7f5ef;   /* warm ivory */
-  --color-foreground: #10233f;   /* deep ink navy */
+  /* ---------- Light theme semantic tokens ---------- */
+  --color-background: #f6f8fc; /* very light cool slate */
+  --color-background-soft: #eef2f9;
   --color-surface: #ffffff;
-  --color-muted: #f1eee5;
-  --color-muted-foreground: #667085;
-  --color-border: #e7e2d6;
+  --color-surface-muted: #f1f5f9;
+  --color-surface-sky: #eef4ff;
+  --color-surface-indigo: #f0eeff;
+  --color-surface-mint: #ecfdf5;
+  --color-surface-amber: #fff8e7;
+  --color-surface-rose: #fef2f2;
 
-  /* Brand */
-  --color-primary: #0b1f3a;      /* deep ink navy */
-  --color-primary-foreground: #f7f5ef;
-  --color-secondary: #243b6b;    /* royal indigo */
-  --color-secondary-foreground: #ffffff;
-  --color-accent: #f2a33a;       /* warm saffron */
-  --color-accent-foreground: #10233f;
+  --color-foreground: #172033;
+  --color-foreground-secondary: #5b6577;
+  --color-foreground-muted: #8993a4;
 
-  --color-success: #2f8f68;      /* muted green */
-  --color-success-foreground: #ffffff;
-  --color-warning: #8a6d1f;
-  --color-warning-foreground: #ffffff;
-  --color-error: #c94a4a;        /* muted red */
-  --color-error-foreground: #ffffff;
-  --color-teal: #168c88;         /* learning/mastery */
-  --color-ring: #3a5cc0;
+  --color-border: #e5eaf1;
+  --color-border-strong: #d3dce8;
 
-  /* Radius */
+  /* Brand — indigo */
+  --color-brand: #4f46e5;
+  --color-brand-hover: #4338ca;
+  --color-brand-active: #3730a3;
+  --color-brand-soft: #e4e6ff;
+  --color-brand-foreground: #ffffff;
+
+  /* Secondary — sky blue */
+  --color-info: #0ea5e9;
+  --color-info-soft: #e8f6ff;
+  --color-info-foreground: #075985;
+
+  --color-success: #10b981;
+  --color-success-soft: #ecfdf5;
+  --color-success-foreground: #047857;
+
+  --color-warning: #f59e0b;
+  --color-warning-soft: #fffbeb;
+  --color-warning-foreground: #92400e;
+
+  --color-error: #ef4444;
+  --color-error-soft: #fef2f2;
+  --color-error-foreground: #b91c1c;
+
+  /* Radius scale */
+  --radius-xs: 8px;
+  --radius-sm: 10px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-hero: 24px;
+  --radius-btn: 12px;
   --radius-card: 16px;
   --radius-input: 12px;
-  --radius-btn: 12px;
 
-  /* Shadows */
-  --shadow-soft: 0 1px 2px rgba(11, 31, 58, 0.04), 0 1px 3px rgba(11, 31, 58, 0.06);
-  --shadow-pop: 0 1px 3px rgba(11, 31, 58, 0.08), 0 12px 30px -10px rgba(11, 31, 58, 0.22);
+  /* Shadow system — depth through contrast, not float */
+  --shadow-xs: 0 1px 2px rgba(23, 32, 51, 0.04);
+  --shadow-sm: 0 1px 2px rgba(23, 32, 51, 0.05), 0 2px 6px rgba(23, 32, 51, 0.04);
+  --shadow-md: 0 4px 8px rgba(23, 32, 51, 0.04), 0 8px 24px rgba(23, 32, 51, 0.06);
+  --shadow-lg: 0 6px 12px rgba(23, 32, 51, 0.05), 0 16px 40px rgba(23, 32, 51, 0.08);
+  --shadow-soft: 0 1px 2px rgba(23, 32, 51, 0.05), 0 2px 6px rgba(23, 32, 51, 0.04);
+  --shadow-pop: 0 4px 8px rgba(23, 32, 51, 0.04), 0 8px 24px rgba(23, 32, 51, 0.06);
 
-  --container-measure: 52rem; /* ~830px reading width */
+  --color-ring: #6366f1;
+  --container-measure: 52rem;
+
+  /* Tailwind-native aliases for existing classes */
+  --color-primary: #4f46e5;
+  --color-primary-foreground: #ffffff;
+  --color-secondary: #0ea5e9;
+  --color-secondary-foreground: #075985;
+  --color-accent: #f0eeff;
+  --color-accent-foreground: #3730a3;
+  --color-muted: #f1f5f9;
+  --color-muted-foreground: #8993a4;
+  --color-teal: #0d9488;
+}
+
+:root {
+  --background: #f6f8fc;
+  --foreground: #172033;
+  color-scheme: light;
 }
 
 /* ===========================================================================
-   Dark theme tokens
+   Dark theme tokens — deliberately designed, not inverted
    =========================================================================== */
-:root {
-  --background: #f7f5ef;
-  --foreground: #10233f;
-}
-
 .dark {
-  --background: #0d1524;
-  --foreground: #eef2fa;
   color-scheme: dark;
+  --background: #0b1120;
+  --background-soft: #0f172a;
+  --color-background: #0b1120;
+  --color-background-soft: #111c31;
+  --color-surface: #111827;
+  --color-surface-muted: #172033;
+  --color-surface-sky: #101d33;
+  --color-surface-indigo: #151b3d;
+  --color-surface-mint: #0e241b;
+  --color-surface-amber: #251d0e;
+  --color-surface-rose: #2a1416;
 
-  /* Remap every @theme color token so Tailwind utilities (bg-surface,
-     text-foreground, border-border, bg-muted, ...) pick up dark values. */
-  --color-background: #0d1524;
-  --color-foreground: #eaf0fb;
-  --color-surface: #131c2e;
-  --color-muted: #1b2540;
-  --color-muted-foreground: #9aa6bd;
-  --color-border: #26324d;
+  --color-foreground: #f8fafc;
+  --color-foreground-secondary: #cbd5e1;
+  --color-foreground-muted: #94a3b8;
 
-  --color-primary: #0b1f3a;
-  --color-primary-foreground: #eef2fa;
-  --color-secondary: #3a5cc0;
-  --color-secondary-foreground: #ffffff;
-  --color-accent: #f5b14e;
-  --color-accent-foreground: #10233f;
+  --color-border: #273449;
+  --color-border-strong: #334155;
 
-  --color-success: #34a97c;
-  --color-success-foreground: #ffffff;
-  --color-warning: #c9a44a;
-  --color-warning-foreground: #10233f;
-  --color-error: #e06a6a;
-  --color-error-foreground: #ffffff;
-  --color-teal: #2bb3ae;
-  --color-ring: #5b7bdd;
+  --color-brand: #818cf8;
+  --color-brand-hover: #a5b4fc;
+  --color-brand-active: #a5b4fc;
+  --color-brand-soft: #1e1b4b;
+  --color-brand-foreground: #0b1120;
+
+  --color-info: #38bdf8;
+  --color-info-soft: #0c3a54;
+  --color-info-foreground: #7dd3fc;
+
+  --color-success: #34d399;
+  --color-success-soft: #0c3227;
+  --color-success-foreground: #6ee7b7;
+
+  --color-warning: #fbbf24;
+  --color-warning-soft: #3a2c0e;
+  --color-warning-foreground: #fcd34d;
+
+  --color-error: #f87171;
+  --color-error-soft: #3b1117;
+  --color-error-foreground: #fca5a5;
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35), 0 2px 8px rgba(0, 0, 0, 0.22);
+  --shadow-md: 0 4px 10px rgba(0, 0, 0, 0.35), 0 10px 28px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 8px 16px rgba(0, 0, 0, 0.4), 0 20px 48px rgba(0, 0, 0, 0.38);
+  --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.35), 0 2px 8px rgba(0, 0, 0, 0.22);
+  --shadow-pop: 0 4px 10px rgba(0, 0, 0, 0.35), 0 10px 28px rgba(0, 0, 0, 0.3);
+
+  --color-ring: #818cf8;
+
+  /* Tailwind-native aliases (dark) */
+  --color-primary: #818cf8;
+  --color-primary-foreground: #0b1120;
+  --color-secondary: #38bdf8;
+  --color-secondary-foreground: #0b1120;
+  --color-accent: #1e1b4b;
+  --color-accent-foreground: #a5b4fc;
+  --color-muted: #172033;
+  --color-muted-foreground: #94a3b8;
+  --color-teal: #2dd4bf;
 }
 
 body {
@@ -106,26 +180,55 @@ body {
   font-family: var(--font-telugu);
 }
 
-/* ---- Utility surfaces (premium, layered) ---- */
+/* ===========================================================================
+   Layered surfaces
+   =========================================================================== */
 .surface {
   background-color: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-soft);
-}
-.dark .surface {
-  border-color: color-mix(in srgb, var(--color-border) 40%, transparent);
+  border-radius: var(--radius-lg);
 }
 
-/* Focus visibility */
+.surface-interactive {
+  transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+.surface-interactive:hover {
+  border-color: var(--color-border-strong);
+  box-shadow: var(--shadow-md);
+}
+
+/* Soft tinted panels */
+.tint-indigo {
+  background-color: var(--color-surface-indigo);
+}
+.tint-sky {
+  background-color: var(--color-surface-sky);
+}
+.tint-mint {
+  background-color: var(--color-surface-mint);
+}
+.tint-amber {
+  background-color: var(--color-surface-amber);
+}
+.tint-rose {
+  background-color: var(--color-surface-rose);
+}
+.tint-muted {
+  background-color: var(--color-surface-muted);
+}
+
+/* ===========================================================================
+   Focus, motion, decorative utilities
+   =========================================================================== */
 :focus-visible {
   outline: 2px solid var(--color-ring);
   outline-offset: 2px;
 }
 
-/* Minimum grid/motion accessibility */
 @media (prefers-reduced-motion: reduce) {
-  * {
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
@@ -133,32 +236,40 @@ body {
   }
 }
 
-/* Soft background dot grid for hero/panels */
 .dot-grid {
-  background-image: radial-gradient(rgb(11 31 58 / 0.07) 1px, transparent 1px);
+  background-image: radial-gradient(rgb(79 70 229 / 0.09) 1px, transparent 1px);
   background-size: 26px 26px;
 }
 .dark .dot-grid {
-  background-image: radial-gradient(rgb(238 242 250 / 0.06) 1px, transparent 1px);
+  background-image: radial-gradient(rgb(129 140 248 / 0.1) 1px, transparent 1px);
 }
 
-/* Brand glow blobs */
-.glow-navy {
-  background: radial-gradient(closest-side, rgb(36 59 107 / 0.14), transparent);
+.grid-paper {
+  background-image:
+    linear-gradient(to right, rgb(79 70 229 / 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(79 70 229 / 0.045) 1px, transparent 1px);
+  background-size: 44px 44px;
 }
-.glow-saffron {
-  background: radial-gradient(closest-side, rgb(242 163 58 / 0.14), transparent);
-}
-.glow-teal {
-  background: radial-gradient(closest-side, rgb(22 140 136 / 0.12), transparent);
+.dark .grid-paper {
+  background-image:
+    linear-gradient(to right, rgb(129 140 248 / 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(129 140 248 / 0.05) 1px, transparent 1px);
 }
 
-/* Reading measure */
+.glow-indigo {
+  background: radial-gradient(closest-side, rgb(79 70 229 / 0.13), transparent);
+}
+.glow-sky {
+  background: radial-gradient(closest-side, rgb(14 165 233 / 0.11), transparent);
+}
+.glow-mint {
+  background: radial-gradient(closest-side, rgb(16 185 129 / 0.1), transparent);
+}
+
 .measure {
   max-width: var(--container-measure);
 }
 
-/* Hide scrollbar for question palettes / nav while staying scrollable */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
@@ -167,7 +278,26 @@ body {
   scrollbar-width: none;
 }
 
-/* Prose safety for learning content */
+/* Reading prose — calm, premium */
 .prose-paatam p {
   line-height: 1.78;
+  color: var(--color-foreground-secondary);
+}
+
+/* Staggered reveal helper */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+[data-reveal].revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal],
+  [data-reveal].revealed {
+    opacity: 1;
+    transform: none;
+  }
 }
